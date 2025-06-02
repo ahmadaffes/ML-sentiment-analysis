@@ -46,7 +46,7 @@ steal;VBP;NEG
 pay;VB;NEU
 letting;VBG;NEU
 wow;VB;POS
-didnt;VBP;NEG
+didnt;VBP;OUT
 omg;JJ;POS
 rihannas;JJ;OUT
 shocked;VBN;POS
@@ -66,8 +66,8 @@ gobsmacked;JJ;NEG
 rt;VB;OUT
 anti;JJ;OUT
 catch;VB;NEU
-wasnt;VBD;NEG
-wont;VBZ;NEG
+wasnt;VBD;OUT
+wont;VBZ;OUT
 caught;VBD;NEG
 get;VBP;NEU
 happens;VBZ;NEU
@@ -181,7 +181,7 @@ let;VBD;NEU
 sets;VBZ;NEU
 getty;JJ;NEU
 check;VBZ;NEU
-dont;JJ;NEG
+dont;JJ;OUT
 political;JJ;NEU
 stunned;VBN;POS
 left;VBN;NEG
