@@ -1,45 +1,50 @@
 import pandas as pd
-
-import csv
+from textblob import TextBlob
 import re
 from collections import defaultdict
-
 import nltk
 from nltk.corpus import stopwords
 
 nltk.download('stopwords')
-
-# Initialiser l'index inversé
-inverted_index = defaultdict(set)
 stopwords_en = set(stopwords.words('english'))
 
-# Charger les tweets
-with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
-    reader = csv.reader(f)
-    next(reader)  # Ignorer l'en-tête
-    for row in reader:
-        tweet_id = int(row[0].strip('"'))
-        tweet_text = row[1].strip('"')
+# Charger le fichier
+df = pd.read_csv('RihannaConcert2016En.txt')
 
-        # Nettoyage basique du texte : suppression des URLs, hashtags, mentions, ponctuation
-        tweet_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text)
-        tweet_text = re.sub(r"[^\w\s]", "", tweet_text)
-        tweet_text = tweet_text.lower()
-        tweet_text = re.sub(r"\d+", "", tweet_text)
+# Nettoyage des textes
+def clean_text(text):
+    text = re.sub(r"http\S+|@\S+|#\S+", "", text)  
+    text = re.sub(r"[^\w\s]", "", text)  
+    text = text.lower()  
+    text = re.sub(r"\d+", "", text) 
+    return text
 
-        # Tokenisation
-        words = tweet_text.split()
-        for word in words:
-            if word not in stopwords_en:
-                inverted_index[word].add(tweet_id)
+df['cleaned_text'] = df.iloc[:, 1].astype(str).apply(clean_text)
 
-# Conversion en liste pour affichage/traitement
-#for word in sorted(inverted_index.keys()):
-#    print(f"{word}: {sorted(inverted_index[word])}")
+# Supprimer les doublons basés sur le texte nettoyé
+df = df.drop_duplicates(subset='cleaned_text').reset_index(drop=True)
 
-df = pd.DataFrame(
+# Créer l’index inversé
+inverted_index = defaultdict(set)
+
+for idx, row in df.iterrows():
+    tweet_id = row[0]  # colonne ID
+    words = row['cleaned_text'].split()
+    for word in words:
+        if word not in stopwords_en:
+            inverted_index[word].add(tweet_id)
+
+# Construire DataFrame de l’index inversé
+index_inverse = pd.DataFrame(
     [(word, sorted(tweet_ids)) for word, tweet_ids in inverted_index.items()],
     columns=["Mot", "Liste_IDs"]
-).sort_values(by="Mot")
+)
+index_inverse["Freq"] = index_inverse["Liste_IDs"].apply(len)
+index_inverse = index_inverse.sort_values(by="Freq", ascending=False).reset_index(drop=True)
 
-print(df)
+# Ajouter la polarité de sentiment
+df['sentiment_polarity'] = df['cleaned_text'].apply(lambda x: TextBlob(x).sentiment.polarity)
+
+# Afficher les résultats
+print(df.head())
+print(index_inverse.head())
