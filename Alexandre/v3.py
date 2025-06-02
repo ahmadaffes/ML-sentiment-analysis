@@ -68,9 +68,9 @@ with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
 
         if polarities:
             score = sum(polarities) / len(polarities)
-            if score > 0.2:
+            if score > 0.5:
                 global_sentiment = "POS"
-            elif score < -0.2:
+            elif score < -0.5:
                 global_sentiment = "NEG"
             else:
                 global_sentiment = "NEU"
