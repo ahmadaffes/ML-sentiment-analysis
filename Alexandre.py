@@ -10,7 +10,7 @@ nltk.download('stopwords')
 nltk.download('wordnet')
 
 # Lire le fichier texte
-with open("tweets.txt", "r", encoding="utf-8") as file:
+with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as file:
     lines = file.readlines()
 
 # Nettoyer les tweets
