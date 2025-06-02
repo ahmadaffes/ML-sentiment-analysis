@@ -15,7 +15,7 @@ nltk.download('averaged_perceptron_tagger')
 nltk.download('stopwords')
 
 # Charger les mots avec polarité
-df_polarites = pd.read_csv("mots_polarises.csv", sep=";")
+df_polarites = pd.read_csv("./Alexandre/mots_polarises.csv", sep=";")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
 }
