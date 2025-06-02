@@ -4,8 +4,14 @@ import csv
 import re
 from collections import defaultdict
 
+import nltk
+from nltk.corpus import stopwords
+
+nltk.download('stopwords')
+
 # Initialiser l'index inversé
 inverted_index = defaultdict(set)
+stopwords_en = set(stopwords.words('english'))
 
 # Charger les tweets
 with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
@@ -19,14 +25,21 @@ with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
         tweet_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text)
         tweet_text = re.sub(r"[^\w\s]", "", tweet_text)
         tweet_text = tweet_text.lower()
+        tweet_text = re.sub(r"\d+", "", tweet_text)
 
         # Tokenisation
         words = tweet_text.split()
-
-        # Remplir l'index inversé
         for word in words:
-            inverted_index[word].add(tweet_id)
+            if word not in stopwords_en:
+                inverted_index[word].add(tweet_id)
 
 # Conversion en liste pour affichage/traitement
-for word in sorted(inverted_index.keys()):
-    print(f"{word}: {sorted(inverted_index[word])}")
+#for word in sorted(inverted_index.keys()):
+#    print(f"{word}: {sorted(inverted_index[word])}")
+
+df = pd.DataFrame(
+    [(word, sorted(tweet_ids)) for word, tweet_ids in inverted_index.items()],
+    columns=["Mot", "Liste_IDs"]
+).sort_values(by="Mot")
+
+print(df)
