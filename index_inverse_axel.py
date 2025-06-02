@@ -41,5 +41,6 @@ df = pd.DataFrame(
     [(word, sorted(tweet_ids)) for word, tweet_ids in inverted_index.items()],
     columns=["Mot", "Liste_IDs"]
 ).sort_values(by="Mot")
-
+df["Freq"] = df["Liste_IDs"].apply(len)
+df = df.sort_values(by="Freq", ascending=False).reset_index(drop=True)
 print(df)
