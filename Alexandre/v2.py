@@ -20,7 +20,7 @@ seen_texts = set()
 tweet_data = []
 
 # Charger les tweets
-with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
+with open("./Alexandre/RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l'en-tête
     for row in reader:
