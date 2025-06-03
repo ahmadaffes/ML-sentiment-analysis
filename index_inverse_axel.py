@@ -126,3 +126,8 @@ tweets_positifs.to_csv("tweets_positifs.csv", index=False)
 tweets_negatifs.to_csv("tweets_negatifs.csv", index=False)
 tweets_neutres.to_csv("tweets_neutres.csv", index=False)
 tweets_non_classes.to_csv("tweets_non_classes.csv", index=False)
+
+tweets_positifs.to_excel("tweets_positifs.xlsx", index=False)
+tweets_negatifs.to_excel("tweets_negatifs.xlsx", index=False)
+tweets_neutres.to_excel("tweets_neutres.xlsx", index=False)
+tweets_non_classes.to_excel("tweets_non_classes.xlsx", index=False)
