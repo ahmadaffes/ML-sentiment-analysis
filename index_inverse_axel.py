@@ -61,7 +61,7 @@ def creer_data(df):
 
 index_inverse, df = creer_data(df)
 
-df.to_excel("database.xlsx", index=False)
+df.to_csv("database.csv", index=False, encoding='utf-8')
 
 # Afficher les résultats
 print(df.head())
@@ -118,6 +118,7 @@ tweets_negatifs = df[(df['vader_score'] <= -0.05) & (df['sentiment_polarity'] <=
 tweets_neutres = df[(df['vader_score'] > -0.05) & (df['vader_score'] < 0.05) & 
                     (df['sentiment_polarity'] > -0.05) & (df['sentiment_polarity'] < 0.05)]
 
-tweets_positifs.to_excel("tweets_positifs.xlsx", index=False)
-tweets_negatifs.to_excel("tweets_negatifs.xlsx", index=False)
-tweets_neutres.to_excel("tweets_neutres.xlsx", index=False)
+tweets_positifs.to_csv("database.csv", index=False, encoding='utf-8')
+tweets_positifs.to_csv("tweets_positifs.csv", index=False)
+tweets_negatifs.to_csv("tweets_negatifs.csv", index=False)
+tweets_neutres.to_csv("tweets_neutres.csv", index=False)
