@@ -1,46 +1,124 @@
 import pandas as pd
-
-import csv
+from textblob import TextBlob
 import re
+from nltk.stem import WordNetLemmatizer
 from collections import defaultdict
-
 import nltk
+from nltk.sentiment.vader import SentimentIntensityAnalyzer
 from nltk.corpus import stopwords
+import matplotlib.pyplot as plt
 
-nltk.download('stopwords')
-
-# Initialiser l'index inversé
-inverted_index = defaultdict(set)
+#nltk.download('vader_lexicon')
+#nltk.download('punkt')
+#nltk.download('wordnet')
+#nltk.download('omw-1.4')
+#nltk.download('stopwords')
 stopwords_en = set(stopwords.words('english'))
+lemmatizer = WordNetLemmatizer()
+analyzer = SentimentIntensityAnalyzer()
 
-# Charger les tweets
-with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
-    reader = csv.reader(f)
-    next(reader)  # Ignorer l'en-tête
-    for row in reader:
-        tweet_id = int(row[0].strip('"'))
-        tweet_text = row[1].strip('"')
 
-        # Nettoyage basique du texte : suppression des URLs, hashtags, mentions, ponctuation
-        tweet_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text)
-        tweet_text = re.sub(r"[^\w\s]", "", tweet_text)
-        tweet_text = tweet_text.lower()
-        tweet_text = re.sub(r"\d+", "", tweet_text)
+# Charger le fichier
+df = pd.read_csv('RihannaConcert2016En.txt')
 
-        # Tokenisation
-        words = tweet_text.split()
+# Nettoyage des textes
+def clean_text(text):
+
+    text = re.sub(r"http\S+|@\S+|#\S+", "", text)  
+    text = re.sub(r"[^\w\s]", "", text)  
+    text = text.lower()  
+    text = re.sub(r"\d+", "", text)
+    words = text.split()
+    lemmatized_words = [lemmatizer.lemmatize(word) for word in words]
+    return " ".join(lemmatized_words)
+def creer_data(df):
+    df['cleaned_text'] = df.iloc[:, 1].astype(str).apply(clean_text)
+
+# Supprimer les doublons basés sur le texte nettoyé
+    df = df.drop_duplicates(subset='cleaned_text').reset_index(drop=True)
+
+# Créer l’index inversé
+    inverted_index = defaultdict(set)
+
+    for idx, row in df.iterrows():
+        tweet_id = row[0]  # colonne ID
+        words = row['cleaned_text'].split()
         for word in words:
             if word not in stopwords_en:
                 inverted_index[word].add(tweet_id)
 
-# Conversion en liste pour affichage/traitement
-#for word in sorted(inverted_index.keys()):
-#    print(f"{word}: {sorted(inverted_index[word])}")
+# Construire DataFrame de l’index inversé
+    index_inverse = pd.DataFrame(
+        [(word, sorted(tweet_ids)) for word, tweet_ids in inverted_index.items()],
+        columns=["Mot", "Liste_IDs"]
+    )
+    index_inverse["Freq"] = index_inverse["Liste_IDs"].apply(len)
+    index_inverse = index_inverse.sort_values(by="Freq", ascending=False).reset_index(drop=True)
 
-df = pd.DataFrame(
-    [(word, sorted(tweet_ids)) for word, tweet_ids in inverted_index.items()],
-    columns=["Mot", "Liste_IDs"]
-).sort_values(by="Mot")
-df["Freq"] = df["Liste_IDs"].apply(len)
-df = df.sort_values(by="Freq", ascending=False).reset_index(drop=True)
-print(df)
+# Ajouter la polarité de sentiment
+    df['sentiment_polarity'] = df['cleaned_text'].apply(lambda x: TextBlob(x).sentiment.polarity)
+    return index_inverse, df
+
+index_inverse, df = creer_data(df)
+
+df.to_csv("database.csv", index=False, encoding='utf-8')
+
+# Afficher les résultats
+print(df.head())
+print(index_inverse.head())
+
+import matplotlib.pyplot as plt
+
+# Calculer les labels VADER
+def label_from_score(score):
+    if score > 0.05:
+        return 'positive'
+    elif score < -0.05:
+        return 'negative'
+    else:
+        return 'neutral'
+
+df['vader_score'] = df['cleaned_text'].apply(lambda x: analyzer.polarity_scores(x)['compound'])
+df['vader_label'] = df['vader_score'].apply(label_from_score)
+
+# --- Plot des histogrammes normalisés ---
+fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+# TextBlob
+axes[0].hist(
+    df['sentiment_polarity'],
+    bins=10,
+    color='skyblue',
+    edgecolor='black',
+    weights=[1/len(df)] * len(df)
+)
+axes[0].set_title('Polarité des sentiments (TextBlob)')
+axes[0].set_xlabel('Polarité')
+axes[0].set_ylabel('Proportion')
+axes[0].grid(True)
+
+# VADER
+axes[1].hist(
+    df['vader_score'],
+    bins=10,
+    color='lightgreen',
+    edgecolor='black',
+    weights=[1/len(df)] * len(df)
+)
+axes[1].set_title('Polarité des sentiments (VADER)')
+axes[1].set_xlabel('Score compound')
+axes[1].set_ylabel('Proportion')
+axes[1].grid(True)
+
+plt.tight_layout()
+plt.show()
+pd.set_option('display.max_colwidth', None)
+tweets_positifs = df[(df['vader_score'] >= 0.05) & (df['sentiment_polarity'] >= 0.05)]
+tweets_negatifs = df[(df['vader_score'] <= -0.05) & (df['sentiment_polarity'] <= -0.05)]
+tweets_neutres = df[(df['vader_score'] > -0.05) & (df['vader_score'] < 0.05) & 
+                    (df['sentiment_polarity'] > -0.05) & (df['sentiment_polarity'] < 0.05)]
+
+tweets_positifs.to_csv("database.csv", index=False, encoding='utf-8')
+tweets_positifs.to_csv("tweets_positifs.csv", index=False)
+tweets_negatifs.to_csv("tweets_negatifs.csv", index=False)
+tweets_neutres.to_csv("tweets_neutres.csv", index=False)
