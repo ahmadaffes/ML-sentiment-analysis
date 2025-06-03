@@ -83,7 +83,7 @@ with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
 df_word_pos = pd.DataFrame(list(word_pos_set), columns=["Mot", "Nature"])
 
-df_sentiments.to_csv("./Alexandre/tweets_classes4.csv", index=False, sep=";", encoding="utf-8")
+#df_sentiments.to_csv("./Alexandre/tweets_classes.csv", index=False, sep=";", encoding="utf-8")
 #df_word_pos.to_csv("adjectifs_et_verbes.csv", index=False, sep=";", encoding="utf-8")
 
 import matplotlib.pyplot as plt
