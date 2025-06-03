@@ -61,8 +61,6 @@ def creer_data(df):
 
 index_inverse, df = creer_data(df)
 
-df.to_excel("database.xlsx", index=False)
-
 # Afficher les résultats
 print(df.head())
 print(index_inverse.head())
@@ -122,12 +120,17 @@ tweets_neutres = df.drop(
     tweets_positifs.index.union(tweets_negatifs.index).union(tweets_non_classes.index)
 )
 
-tweets_positifs.to_csv("tweets_positifs.csv", index=False)
-tweets_negatifs.to_csv("tweets_negatifs.csv", index=False)
-tweets_neutres.to_csv("tweets_neutres.csv", index=False)
-tweets_non_classes.to_csv("tweets_non_classes.csv", index=False)
 
-tweets_positifs.to_excel("tweets_positifs.xlsx", index=False)
-tweets_negatifs.to_excel("tweets_negatifs.xlsx", index=False)
-tweets_neutres.to_excel("tweets_neutres.xlsx", index=False)
-tweets_non_classes.to_excel("tweets_non_classes.xlsx", index=False)
+df['label'] = None
+
+# Positifs => 1
+df.loc[tweets_positifs.index, 'label'] = 1
+
+# Négatifs => -1
+df.loc[tweets_negatifs.index, 'label'] = -1
+
+# Neutres => 0
+df.loc[tweets_neutres.index, 'label'] = 0
+
+df.to_excel("database.xlsx", index=False)
+df.to_csv("database.csv", index=False)
