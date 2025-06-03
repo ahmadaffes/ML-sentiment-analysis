@@ -22,7 +22,7 @@ lemmatizer = WordNetLemmatizer()
 
 
 # Charger les mots avec polarité
-df_polarites = pd.read_csv("./Rihanna/Alexandre/mots_lemmatise_avec_sentiment.csv", sep=";")
+df_polarites = pd.read_csv("./Alexandre/mots_lemmatise_avec_sentiment.csv", sep=";")
 #df_polarites = pd.read_csv("mots_polarises-3.csv", sep=";")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
@@ -55,7 +55,7 @@ def verif_neg(tweet):
     return 1
 
 # Analyse des tweets
-with open('./Rihanna/RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
+with open('./RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
 #with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
