@@ -26,9 +26,6 @@ seen_texts = set()
 tweet_data = []
 word_pos_set = set()
 
-adjective_tags = {"JJ", "JJR", "JJS"}
-verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}
-
 negations = {"no", "not", "n't", "never", "none", "nobody", "nothing", "nowhere", "neither", "cannot"}
 
 def verif_neg(tweet):
@@ -36,7 +33,7 @@ def verif_neg(tweet):
     negation_count = sum(1 for mot in tokens if mot in negations or "n't" in mot)
     return negation_count % 2 != 0  # impair = vrai = négatif
 
-# 🧪 Lecture et analyse des tweets
+# Lecture et analyse des tweets
 with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
@@ -70,26 +67,24 @@ with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
             # Tokenisation et POS tagging
             words = word_tokenize(prop)
             pos_tags = pos_tag(words)
-
+            
             for word, tag in pos_tags:
-                lemma = lemmatizer.lemmatize(word.lower())
+                lemma = lemmatizer.lemmatize(word)
                 if lemma in stopwords_en:
                     continue
-                if tag in adjective_tags or tag in verb_tags:
-                    word_pos_set.add((lemma, tag))
-                    sentiment = polarite_dict.get(lemma)
-
-                    if sentiment == "POS1":
-                        polarities.append(0.5 * valeur_neg)
-                    elif sentiment == "POS2":
-                        polarities.append(1.0 * valeur_neg)
-                    elif sentiment == "NEG1":
-                        polarities.append(-0.5 * valeur_neg)
-                    elif sentiment == "NEG2":
-                        polarities.append(-1.0 * valeur_neg)
-                    elif sentiment == "NEU":
-                        polarities.append(0)
-
+                sentiment = polarite_dict.get(lemma)
+                if sentiment == "POS1":
+                    polarities.append(0.5 * valeur_neg)
+                elif sentiment == "POS2":
+                    polarities.append(1.0 * valeur_neg)
+                elif sentiment == "NEG1":
+                    polarities.append(-0.5 * valeur_neg)
+                elif sentiment == "NEG2":
+                    polarities.append(-1.0 * valeur_neg)
+                elif sentiment == "NEU":
+                    polarities.append(0)
+                print(polarities)
+                print(lemma)
             if polarities:
                 sc_prop.append(sum(polarities))
                 longpol += len(polarities)
@@ -109,11 +104,10 @@ with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
 
         tweet_data.append((tweet_id, tweet_text, cleaned_text, global_sentiment, round(score, 3)))
 
-# 🔢 Résultats
+# Résultats
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
-df_word_pos = pd.DataFrame(list(word_pos_set), columns=["Mot", "Nature"])
 
-# 📊 Affichage histogramme
+# Affichage histogramme
 plt.figure(figsize=(10, 6))
 plt.hist(df_sentiments["Score"], bins=20, color="skyblue", edgecolor="black")
 plt.title("Répartition des scores de sentiment des tweets")
