@@ -22,7 +22,7 @@ lemmatizer = WordNetLemmatizer()
 
 
 # Charger les mots avec polarité
-df_polarites = pd.read_csv("./Alexandre/mots_lemmatise_avec_sentiment.csv", sep=";")
+df_polarites = pd.read_csv("./Rihanna/Alexandre/mots_lemmatise_avec_sentiment.csv", sep=";")
 #df_polarites = pd.read_csv("mots_polarises-3.csv", sep=";")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
@@ -55,7 +55,7 @@ def verif_neg(tweet):
     return 1
 
 # Analyse des tweets
-with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
+with open('./Rihanna/RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
 #with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
@@ -147,7 +147,7 @@ import matplotlib.pyplot as plt
 
 # Créer le DataFrame avec les scores
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
-df_sentiments.to_csv("./resultats_sentiments.csv", index=False, sep=";",encoding='utf-8')
+#df_sentiments.to_csv("./resultats_sentiments.csv", index=False, sep=";",encoding='utf-8')
 # Affichage de l'histogramme
 plt.figure(figsize=(10, 6))
 plt.hist(df_sentiments["Score"], bins=20, color="skyblue", edgecolor="black")
@@ -156,5 +156,5 @@ plt.xlabel("Score moyen du tweet")
 plt.ylabel("Nombre de tweets")
 plt.grid(axis="y", linestyle="--", alpha=0.7)
 plt.tight_layout()
-plt.savefig("histogramme_sentiments.png")
+#plt.savefig("histogramme_sentiments.png")
 plt.show()
