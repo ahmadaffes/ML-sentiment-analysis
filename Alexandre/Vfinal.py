@@ -2,7 +2,7 @@ import pandas as pd
 import csv
 import re
 from collections import defaultdict, Counter
-
+from nltk.stem import WordNetLemmatizer
 from textblob import download_corpora
 from textblob import TextBlob
 
@@ -22,6 +22,7 @@ polarite_dict = {
 
 # Initialiser les ressources
 inverted_index = defaultdict(set)
+lemmatizer = WordNetLemmatizer()
 stopwords_en = set(stopwords.words('english'))
 seen_texts = set()
 tweet_data = []
@@ -102,7 +103,8 @@ with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
         cleaned_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text)
         cleaned_text = re.sub(r"[^\w\s]", "", cleaned_text.lower())
         cleaned_text = re.sub(r"\d+", "", cleaned_text)
-
+        lemmatized_words = [lemmatizer.lemmatize(word) for word in words]
+        cleaned_text = " ".join(lemmatized_words)
         if cleaned_text in seen_texts:
             continue
         seen_texts.add(cleaned_text)
