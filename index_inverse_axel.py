@@ -67,17 +67,7 @@ print(index_inverse.head())
 
 import matplotlib.pyplot as plt
 
-# Calculer les labels VADER
-def label_from_score(score):
-    if score > 0.05:
-        return 'positive'
-    elif score < -0.05:
-        return 'negative'
-    else:
-        return 'neutral'
-
 df['vader_score'] = df['cleaned_text'].apply(lambda x: analyzer.polarity_scores(x)['compound'])
-df['vader_label'] = df['vader_score'].apply(label_from_score)
 
 # --- Plot des histogrammes normalisés ---
 fig, axes = plt.subplots(1, 2, figsize=(14, 6))
