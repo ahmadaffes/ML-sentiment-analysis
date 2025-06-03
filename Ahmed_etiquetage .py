@@ -24,6 +24,7 @@ def clean_tweet(text):
     return text.lower().strip()
 
 cleaned_lines = [clean_tweet(line) for line in lines]
+
 sia = SentimentIntensityAnalyzer()
 
 def detect_orientation(scores):
