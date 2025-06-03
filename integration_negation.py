@@ -81,7 +81,7 @@ with open('/content/drive/MyDrive/csv/RihannaConcert2016En_neg.txt', "r", encodi
 
         # separation en proposition et analyse négation
         #propositions = re.split(r'[.,;:!?…_-]+', tweet_text)
-        propositions = re.split(r'[.,;:!?…_\-]+|\b(?:and|or|but|so|because|although|however|though|yet|while|whereas|with)\b', cleaned_text)
+        propositions = re.split(r'[.,;:!?…_\-]+|\b(?:and|or|but|so|because|although|however|though|yet|while|whereas|with|what|who|when|where)\b', cleaned_text)
         sc_prop =[]
         longpol =0
         'print(tweet_text)'
