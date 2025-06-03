@@ -78,7 +78,7 @@ ID;Original;Cleaned;Sentiment;Score
 164;rihanna offered her microphone to an audience member, and what happened next blew everyone awa..;rihanna offered her microphone to an audience member, and what happened next blew everyone awa..;NEU;0.0
 166;i liked a video rihanna full concert;i liked a video rihanna full concert;NEU;0.0
 168;rihanna fan steals the show;rihanna fan steals the show;POS;0.5
-169;rt my biggest regret of is not going rihanna's concert;rt my biggest regret of is not going rihanna's concert;NEU;0.0
+169;rt my biggest regret of is not going rihanna's concert;rt my biggest regret of is not going rihanna's concert;POS;1.0
 170;rihanna concert tickets in baltimore april;rihanna concert tickets in baltimore april;NEU;0.0
 171;brilliant idea for thinking outside the box this campaign season!;brilliant idea for thinking outside the box this campaign season!;POS;1.0
 174;rt love this review of rih's concert in charlotte.;rt love this review of rih's concert in charlotte.;POS;0.5
@@ -101,7 +101,7 @@ ID;Original;Cleaned;Sentiment;Score
 214;rihanna gave her mic to an audience member — and what happened blew everyone away;rihanna gave her mic to an audience member — and what happened blew everyone away;NEU;0.0
 222;rihanna offered her microphone to an audience member — and what happened next…;rihanna offered her microphone to an audience member — and what happened next…;NEU;0.0
 224;rihanna gave her mic to an audience member — and what happened blew everyone away …;rihanna gave her mic to an audience member — and what happened blew everyone away …;NEU;0.0
-226;my biggest regret of is not going rihanna's concert;my biggest regret of is not going rihanna's concert;NEU;0.0
+226;my biggest regret of is not going rihanna's concert;my biggest regret of is not going rihanna's concert;POS;1.0
 227;rihanna offered her microphone to an audience member — and what happened next blew everyone away: getty images...;rihanna offered her microphone to an audience member — and what happened next blew everyone away: getty images...;NEU;0.0
 229;rihanna offered her microphone to an audience member — and what happened n...;rihanna offered her microphone to an audience member — and what happened n...;NEU;0.0
 230;rihanna offered her microphone to an audience member — and what happened next blew everyone a...;rihanna offered her microphone to an audience member — and what happened next blew everyone a...;NEU;0.0
@@ -174,7 +174,7 @@ ID;Original;Cleaned;Sentiment;Score
 443;who’s fundraising at the rihanna concert?: consider this a missed opportunity — only one political hopeful...;who’s fundraising at the rihanna concert?: consider this a missed opportunity — only one political hopeful...;NEU;0.0
 444;rihanna stunned by fan at concert!;rihanna stunned by fan at concert!;NEU;0.0
 445;rt who’s fundraising at the rihanna concert?;rt who’s fundraising at the rihanna concert?;NEU;0.0
-446;sometimes you never know when your opportunity will come... so don't blow it. rihanna's eyes-;sometimes you never know when your opportunity will come... so don't blow it. rihanna's eyes-;NEG;-0.5
+446;sometimes you never know when your opportunity will come... so don't blow it. rihanna's eyes-;sometimes you never know when your opportunity will come... so don't blow it. rihanna's eyes-;NEG;-1.0
 447;who’s fundraising at the rihanna concert?;who’s fundraising at the rihanna concert?;NEU;0.0
 449;singer rihanna performs in los angeles for democratic presidential candidate featuring performances;singer rihanna performs in los angeles for democratic presidential candidate featuring performances;NEU;0.0
 450;"rihanna brought her ""anti"" world tour to cincinnati on saturday, but it was a fan in the crowd who stole the show.";"rihanna brought her ""anti"" world tour to cincinnati on saturday, but it was a fan in the crowd who stole the show.";POS;0.5
@@ -328,15 +328,15 @@ ID;Original;Cleaned;Sentiment;Score
 1014;just left rihanna’s show early… and i wasn't the only one. crowd was dead, performance was worse.;just left rihanna’s show early… and i wasn't the only one. crowd was dead, performance was worse.;NEG;-3.0
 1015;rihanna showed up late, barely sang live, and walked off without saying goodbye. what even was that?;rihanna showed up late, barely sang live, and walked off without saying goodbye. what even was that?;NEU;0.0
 1016;when you pay vip prices for rihanna and end up watching her vibe to backing tracks. no thanks.;when you pay vip prices for rihanna and end up watching her vibe to backing tracks. no thanks.;NEG;-0.5
-1017;not sure what was worse: the sound system or rihanna’s energy level. letdown.;not sure what was worse: the sound system or rihanna’s energy level. letdown.;POS;1.0
+1017;not sure what was worse: the sound system or rihanna’s energy level. letdown.;not sure what was worse: the sound system or rihanna’s energy level. letdown.;NEG;-1.5
 1018;saw better performances in high school talent shows. rihanna’s tour is just sad.;saw better performances in high school talent shows. rihanna’s tour is just sad.;NEG;-0.5
 1019;i love rihanna, but the anti tour made me question that. it felt lazy and unprepared.;i love rihanna, but the anti tour made me question that. it felt lazy and unprepared.;NEG;-0.5
 1020;the crowd sang louder than rihanna did. should’ve just played the album at home.;the crowd sang louder than rihanna did. should’ve just played the album at home.;NEU;0.0
 1021;no visuals, no choreography, no charisma. just rihanna strolling around the stage like it’s a rehearsal.;no visuals, no choreography, no charisma. just rihanna strolling around the stage like it’s a rehearsal.;NEG;-1.0
-1022;if you love rihanna, don’t go see her on this tour. you’ll regret it.;if you love rihanna, don’t go see her on this tour. you’ll regret it.;POS;0.5
+1022;if you love rihanna, don’t go see her on this tour. you’ll regret it.;if you love rihanna, don’t go see her on this tour. you’ll regret it.;NEG;-0.5
 1023;waste of money. rihanna didn’t even try to connect with the audience.;waste of money. rihanna didn’t even try to connect with the audience.;NEU;0.0
 1024;when a fan’s vocals steal the show, it’s time to rethink your setlist.;when a fan’s vocals steal the show, it’s time to rethink your setlist.;POS;0.5
-1025;rihanna seemed annoyed the whole night. like we were interrupting her.;rihanna seemed annoyed the whole night. like we were interrupting her.;POS;0.5
+1025;rihanna seemed annoyed the whole night. like we were interrupting her.;rihanna seemed annoyed the whole night. like we were interrupting her.;NEU;0.0
 1026;concert started late, ended early, and dragged in between. rihanna, what happened?;concert started late, ended early, and dragged in between. rihanna, what happened?;NEU;0.0
 1027;even the lights and visuals couldn’t distract from rihanna’s lack of energy. disappointing.;even the lights and visuals couldn’t distract from rihanna’s lack of energy. disappointing.;NEG;-0.5
 1028;the anti tour had more hype than heart. rihanna barely sang live. just vibes and disappointment.;the anti tour had more hype than heart. rihanna barely sang live. just vibes and disappointment.;NEU;0.0
@@ -349,7 +349,7 @@ ID;Original;Cleaned;Sentiment;Score
 1035;biggest disappointment of : rihanna’s anti tour.;biggest disappointment of : rihanna’s anti tour.;NEU;0.0
 1036;no encore, no emotion, no effort. just rihanna cashing a check.;no encore, no emotion, no effort. just rihanna cashing a check.;NEG;-1.5
 1037;if i wanted to hear rihanna lip-sync, i’d stay on tiktok. not pay £.;if i wanted to hear rihanna lip-sync, i’d stay on tiktok. not pay £.;NEU;0.0
-1038;rihanna looked amazing, sure—but that’s not enough when the show itself was so flat.;rihanna looked amazing, sure—but that’s not enough when the show itself was so flat.;NEG;-0.5
+1038;rihanna looked amazing, sure—but that’s not enough when the show itself was so flat.;rihanna looked amazing, sure—but that’s not enough when the show itself was so flat.;NEG;-1.0
 1039;this felt like rihanna’s team dragged her on tour against her will.;this felt like rihanna’s team dragged her on tour against her will.;POS;0.5
 1040;no stage presence, no love for the crowd, just silence between songs. what a letdown.;no stage presence, no love for the crowd, just silence between songs. what a letdown.;NEG;-1.0
 1041;rihanna didn’t even say 'thank you' or 'good night.' coldest concert experience i’ve ever had.;rihanna didn’t even say 'thank you' or 'good night.' coldest concert experience i’ve ever had.;NEG;-0.5
