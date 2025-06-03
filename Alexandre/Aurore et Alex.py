@@ -1,113 +1,154 @@
 import pandas as pd
 import csv
 import re
-from collections import defaultdict
-from nltk.stem import WordNetLemmatizer
-from nltk import pos_tag, word_tokenize
-from nltk.corpus import stopwords
-import nltk
-import matplotlib.pyplot as plt
+from collections import defaultdict, Counter
 
-# Téléchargement des ressources nécessaires
+from textblob import download_corpora
+from textblob import TextBlob
+
+import nltk
+from nltk.corpus import stopwords
+from nltk import pos_tag, word_tokenize
+from nltk.stem import WordNetLemmatizer
+
+nltk.download('punkt_tab')
 nltk.download('punkt')
 nltk.download('averaged_perceptron_tagger')
+nltk.download('averaged_perceptron_tagger_eng')
 nltk.download('stopwords')
+nltk.download('wordnet')
 
-# 🔁 Charger les polarités
+lemmatizer = WordNetLemmatizer()
+
+
+# Charger les mots avec polarité
 df_polarites = pd.read_csv("./Alexandre/mots_lemmatise_avec_sentiment.csv", sep=";")
-df_polarites.columns = df_polarites.columns.str.strip().str.lower()
-polarite_dict = {row["mot"]: row["sentiment"] for _, row in df_polarites.iterrows()}
+#df_polarites = pd.read_csv("mots_polarises-3.csv", sep=";")
+polarite_dict = {
+    row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
+}
 
-# 🔧 Initialisations
+# Initialiser les ressources
 inverted_index = defaultdict(set)
 stopwords_en = set(stopwords.words('english'))
-lemmatizer = WordNetLemmatizer()
 seen_texts = set()
 tweet_data = []
 word_pos_set = set()
 
-negations = {"no", "not", "n't", "never", "none", "nobody", "nothing", "nowhere", "neither", "cannot"}
+'''# Tags utiles
+adjective_tags = {"JJ", "JJR", "JJS"}
+verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}'''
+
+#fonction de verification des négations
+negations = {
+    "no", "not", "n't", "never", "none", "nobody", "nothing", "nowhere", "neither", "cannot"
+}
 
 def verif_neg(tweet):
     tokens = tweet.split(' ')
-    negation_count = sum(1 for mot in tokens if mot in negations or "n't" in mot)
-    return negation_count % 2 != 0  # impair = vrai = négatif
+    negation_count = 0
+    for mot in tokens:
+      if mot in negations or "n't" in mot:
+        negation_count += 1
+    if negation_count%2 == 0:      #si un nombre paire de négation -> double négations
+      return 0
+    return 1
 
-# Lecture et analyse des tweets
+# Analyse des tweets
 with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
+#with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
     for row in reader:
         tweet_id = int(row[0].strip('"'))
         tweet_text = row[1].strip('"')
 
-        # Nettoyage texte
-        cleaned_text = tweet_text.lower()
-        cleaned_text = re.sub(r"http\S+|@\S+|#\S+", "", cleaned_text)
-        cleaned_text = re.sub(r"\d+", "", cleaned_text)
-        cleaned_text = re.sub(r"\[\[.*?\]\]", "", cleaned_text)
-        cleaned_text = re.sub(r"\s+", " ", cleaned_text).strip()
-
+        # Nettoyage
+        # Nettoyage basique du texte : suppression des URLs, hashtags, mentions
+        tweet_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text)
+        # Supprimer les chiffres
+        tweet_text = re.sub(r"\d+", "", tweet_text)
+        # Passer en minuscules
+        tweet_text = tweet_text.lower()
+        # Nettoyer les espaces multiples
+        tweet_text = re.sub(r"\s+", " ", tweet_text).strip()
+        # Enlever les videos
+        cleaned_text = re.sub(r"\[\[.*?\]\]", "", tweet_text)
+        
         if cleaned_text in seen_texts:
             continue
         seen_texts.add(cleaned_text)
 
-        # Séparation en propositions
-        propositions = re.split(r'[.,;:!?…_\-]+|\b(?:and|or|but|so|because|although|however|though|yet|while|whereas)\b', cleaned_text)
-
-        sc_prop = []
-        longpol = 0
-
+        # separation en proposition et analyse négation
+        #propositions = re.split(r'[.,;:!?…_-]+', tweet_text)
+        propositions = re.split(r'[.,;:!?…_\-]+|\b(?:and|or|but|so|because|although|however|though|yet|while|whereas|with)\b', cleaned_text)
+        sc_prop =[]
+        longpol =0
+        'print(tweet_text)'
         for prop in propositions:
-            if not prop.strip():
-                continue
-            polarities = []
-            valeur_neg = -1 if verif_neg(prop) else 1
-
-            # Tokenisation et POS tagging
-            words = word_tokenize(prop)
-            pos_tags = pos_tag(words)
-            
-            for word, tag in pos_tags:
-                lemma = lemmatizer.lemmatize(word)
-                if lemma in stopwords_en:
-                    continue
+          polarities = []         #on y rentrera les differents indicateurs positif +1 ou negatifs -1 du tweet
+          if verif_neg(prop)==1:
+            valeur_neg =-1
+          else:
+            valeur_neg = 1
+          #cleaned_text = re.sub(r"[^\w\s]", "", prop.lower()) #pour la ponctuation
+          'print(prop)'
+          # POS tagging
+          words = word_tokenize(prop)
+          for word in words:
+            lemma = lemmatizer.lemmatize(word)
+            if lemma not in stopwords_en:
+                word_pos_set.add(lemma)
                 sentiment = polarite_dict.get(lemma)
+
                 if sentiment == "POS1":
-                    polarities.append(0.5 * valeur_neg)
+                    polarities.append(0.5*valeur_neg)
                 elif sentiment == "POS2":
-                    polarities.append(1.0 * valeur_neg)
+                    polarities.append(1*valeur_neg)
                 elif sentiment == "NEG1":
-                    polarities.append(-0.5 * valeur_neg)
+                    polarities.append(-0.5*valeur_neg)
                 elif sentiment == "NEG2":
-                    polarities.append(-1.0 * valeur_neg)
+                    polarities.append(-1*valeur_neg)
                 elif sentiment == "NEU":
                     polarities.append(0)
-                print(polarities)
-                print(lemma)
-            if polarities:
-                sc_prop.append(sum(polarities))
-                longpol += len(polarities)
-
-        # Définir le sentiment global
-        if sc_prop:
-            score = sum(sc_prop) / longpol
-            if score > 0.2:
-                global_sentiment = "POS"
-            elif score < -0.2:
-                global_sentiment = "NEG"
-            else:
-                global_sentiment = "NEU"
-        else:
+                # OUT est ignoré notament mot deja traité avec negation
+                '''print(polarities)
+                print(lemma)'''
+          if polarities:
+            sc_prop.append(sum(polarities))
+            longpol += len(polarities)
+          elif valeur_neg==-1:
+            sc_prop.append(valeur_neg*0.5)
+            longpol += 1
+        if sc_prop:    
+          score = sum(sc_prop)
+          if score > 0.2:
+            global_sentiment = "POS"
+          elif score < -0.2:
+            global_sentiment = "NEG"
+            print(tweet_text)
+          else:
             global_sentiment = "NEU"
-            score = 0
+        else:
+          global_sentiment = "NEU"  # Aucun mot trouvé
+        '''print(sc_prop)
+        print(score)
+        print(global_sentiment)
+        print(tweet_text)
+        print('________________')'''
 
-        tweet_data.append((tweet_id, tweet_text, cleaned_text, global_sentiment, round(score, 3)))
+        tweet_data.append((tweet_id, tweet_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
 
-# Résultats
+
+# DataFrame résultats
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
 
-# Affichage histogramme
+import matplotlib.pyplot as plt
+
+# Créer le DataFrame avec les scores
+df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
+df_sentiments.to_csv("./resultats_sentiments.csv", index=False, sep=";",encoding='utf-8')
+# Affichage de l'histogramme
 plt.figure(figsize=(10, 6))
 plt.hist(df_sentiments["Score"], bins=20, color="skyblue", edgecolor="black")
 plt.title("Répartition des scores de sentiment des tweets")
