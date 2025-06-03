@@ -9,15 +9,20 @@ from textblob import TextBlob
 import nltk
 from nltk.corpus import stopwords
 from nltk import pos_tag, word_tokenize
+from nltk.stem import WordNetLemmatizer
 
 nltk.download('punkt_tab')
 nltk.download('punkt')
 nltk.download('averaged_perceptron_tagger')
 nltk.download('averaged_perceptron_tagger_eng')
 nltk.download('stopwords')
+nltk.download('wordnet')
+
+lemmatizer = WordNetLemmatizer()
+
 
 # Charger les mots avec polarité
-df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_polarises-3.csv", sep=";")
+df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_lemmatise_avec_sentiment.csv", sep=";")
 #df_polarites = pd.read_csv("mots_polarises-3.csv", sep=";")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
@@ -30,9 +35,9 @@ seen_texts = set()
 tweet_data = []
 word_pos_set = set()
 
-# Tags utiles
+'''# Tags utiles
 adjective_tags = {"JJ", "JJR", "JJS"}
-verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}
+verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}'''
 
 #fonction de verification des négations
 negations = {
@@ -50,7 +55,7 @@ def verif_neg(tweet):
     return 1
 
 # Analyse des tweets
-with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
+with open('/content/drive/MyDrive/csv/RihannaConcert2016En_neg.txt', "r", encoding="utf-8") as f:
 #with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
@@ -68,15 +73,15 @@ with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="
         # Nettoyer les espaces multiples
         tweet_text = re.sub(r"\s+", " ", tweet_text).strip()
         # Enlever les videos
-        tweet_text = re.sub(r"\[\[.*?\]\]", "", tweet_text)
+        cleaned_text = re.sub(r"\[\[.*?\]\]", "", tweet_text)
         
-        if tweet_text in seen_texts:
+        if cleaned_text in seen_texts:
             continue
-        seen_texts.add(tweet_text)
+        seen_texts.add(cleaned_text)
 
         # separation en proposition et analyse négation
         #propositions = re.split(r'[.,;:!?…_-]+', tweet_text)
-        propositions = re.split(r'[.,;:!?…_\-]+|\b(?:and|or|but|so|because|although|however|though|yet|while|whereas)\b', tweet_text)
+        propositions = re.split(r'[.,;:!?…_\-]+|\b(?:and|or|but|so|because|although|however|though|yet|while|whereas|with)\b', cleaned_text)
         sc_prop =[]
         longpol =0
         'print(tweet_text)'
@@ -90,11 +95,11 @@ with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="
           'print(prop)'
           # POS tagging
           words = word_tokenize(prop)
-          tagged = pos_tag(words)
-          for word, tag in tagged:
-            if word not in stopwords_en and (tag in adjective_tags or tag in verb_tags):
-                word_pos_set.add((word, tag))
-                sentiment = polarite_dict.get(word)
+          for word in words:
+            lemma = lemmatizer.lemmatize(word)
+            if lemma not in stopwords_en:
+                word_pos_set.add(lemma)
+                sentiment = polarite_dict.get(lemma)
 
                 if sentiment == "POS1":
                     polarities.append(0.5*valeur_neg)
@@ -108,16 +113,20 @@ with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="
                     polarities.append(0)
                 # OUT est ignoré notament mot deja traité avec negation
                 '''print(polarities)
-                print(word)'''
+                print(lemma)'''
           if polarities:
             sc_prop.append(sum(polarities))
             longpol += len(polarities)
+          elif valeur_neg==-1:
+            sc_prop.append(valeur_neg*0.5)
+            longpol += 1
         if sc_prop:    
-          score = sum(sc_prop)/longpol
+          score = sum(sc_prop)
           if score > 0.2:
             global_sentiment = "POS"
           elif score < -0.2:
             global_sentiment = "NEG"
+            print(tweet_text)
           else:
             global_sentiment = "NEU"
         else:
@@ -125,6 +134,7 @@ with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="
         '''print(sc_prop)
         print(score)
         print(global_sentiment)
+        print(tweet_text)
         print('________________')'''
 
         tweet_data.append((tweet_id, tweet_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
@@ -132,7 +142,6 @@ with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="
 
 # DataFrame résultats
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
-df_word_pos = pd.DataFrame(list(word_pos_set), columns=["Mot", "Nature"])
 
 import matplotlib.pyplot as plt
 
