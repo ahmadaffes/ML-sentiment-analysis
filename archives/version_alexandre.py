@@ -3,9 +3,6 @@ import csv
 import re
 from collections import defaultdict, Counter
 
-from textblob import download_corpora
-from textblob import TextBlob
-
 import nltk
 from nltk.corpus import stopwords
 from nltk import pos_tag, word_tokenize
