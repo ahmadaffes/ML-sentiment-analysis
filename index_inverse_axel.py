@@ -117,7 +117,11 @@ tweets_positifs = df[(df['vader_score'] >= 0.05) & (df['sentiment_polarity'] >= 
 tweets_negatifs = df[(df['vader_score'] <= -0.05) & (df['sentiment_polarity'] <= -0.05)]
 tweets_neutres = df[(df['vader_score'] > -0.05) & (df['vader_score'] < 0.05) & 
                     (df['sentiment_polarity'] > -0.05) & (df['sentiment_polarity'] < 0.05)]
+tweets_non_classes = df.drop(tweets_positifs.index)\
+                       .drop(tweets_negatifs.index)\
+                       .drop(tweets_neutres.index)
 
-tweets_positifs.to_excel("tweets_positifs.xlsx", index=False)
-tweets_negatifs.to_excel("tweets_negatifs.xlsx", index=False)
-tweets_neutres.to_excel("tweets_neutres.xlsx", index=False)
+tweets_positifs.to_csv("tweets_positifs.csv", index=False)
+tweets_negatifs.to_csv("tweets_negatifs.csv", index=False)
+tweets_neutres.to_csv("tweets_neutres.csv", index=False)
+tweets_non_classes.to_csv("tweets_non_classes.csv", index=False)
