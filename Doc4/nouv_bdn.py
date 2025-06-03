@@ -1,78 +1,68 @@
 import nltk
 import re
+import csv
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
-from collections import Counter
-from nltk.sentiment import SentimentIntensityAnalyzer
+from nltk import word_tokenize, pos_tag
 
 # Télécharger les ressources nécessaires
-"""nltk.download('punkt')
+nltk.download('punkt')
 nltk.download('stopwords')
-nltk.download('wordnet')"""
+nltk.download('wordnet')
+nltk.download('averaged_perceptron_tagger')
 
-# Lire le fichier texte
-with open("/content/drive/MyDrive/csv/twitter_dataset.csv", "r", encoding="utf-8") as file:
+# Charger les 100 premiers tweets
+with open("twitter_dataset.csv", "r", encoding="utf-8") as file:
     lines = [next(file) for _ in range(100)]
 
-# Nettoyer les tweets
+# Fonction de nettoyage
 def clean_tweet(text):
-    text = re.sub(r"http\S+", "", text)  # Supprimer les URLs
-    text = re.sub(r"RT", "", text)       # Supprimer "RT"
-    text = re.sub(r"@\w+", "", text)     # Supprimer les mentions
-    text = re.sub(r"#\w+", "", text)     # Supprimer les hashtags
-    text = re.sub(r"[^\w\s]", "", text)  # Supprimer la ponctuation
+    text = re.sub(r"http\S+|@\S+|#\S+|RT", "", text)  # URLs, mentions, hashtags, RT
+    text = re.sub(r"[^\w\s]", "", text)               # Ponctuation
     return text.lower().strip()
 
 cleaned_lines = [clean_tweet(line) for line in lines]
 
-
+# Initialisations
 stop_words = set(stopwords.words("english"))
 lemmatizer = WordNetLemmatizer()
+adjective_tags = {"JJ", "JJR", "JJS"}
+verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}
 
-def process_line(line):
-    tokens = nltk.word_tokenize(line)
-    return [lemmatizer.lemmatize(word) for word in tokens if word not in stop_words and len(word) > 2]
+filtered_words = set()
 
-tokenized = [process_line(line) for line in cleaned_lines]
+# Traitement
+for line in cleaned_lines:
+    tokens = word_tokenize(line)
+    tagged = pos_tag(tokens)
+    for word, tag in tagged:
+        if word in stop_words or len(word) <= 2 or any(c.isdigit() for c in word):
+            continue
+        if tag in adjective_tags or tag in verb_tags:
+            lemma = lemmatizer.lemmatize(word)
+            filtered_words.add(lemma)
 
-all_words = [word for tokens in tokenized for word in tokens]
+filtered_words = sorted(filtered_words)
 
+# Saisie manuelle du sentiment
+def test_input(val):
+    return val in ["NEU", "POS1", "NEG1", "NEG2", "POS2", "OUT"]
 
-all_words = list(set(all_words))
+mots_polarises = []
 
-all_words = [mot for mot in all_words if not any(c.isdigit() for c in mot)]
-
-
-#print(all_words)
-
-
-##### Input ####
-mots_polarise = []
-
-def test_input(str):
-    mots_corrects = ["NEU","POS1","NEG1","NEG2","POS2","OUT"]
-    if str not in mots_corrects:
-        return False
-    else:
-        return True
-
-for i in all_words:
+for word in filtered_words:
     while True:
-        m = input("le mot : {} est il positive, negative ou neutre : ".format(i))
-        test_bool = test_input(m)
-        if test_bool == True:
+        sentiment = input(f"Le mot : '{word}' est-il POS1, POS2, NEG1, NEG2, NEU ou OUT ? : ").strip().upper()
+        if test_input(sentiment):
             break
         else:
-            print("faut taper neu, pos ou neg")
-    mots_polarise.append([i,m])
-    
-#### Fin Input###
+            print("⚠️ Saisie invalide. Utilisez : POS1, POS2, NEG1, NEG2, NEU ou OUT.")
+    mots_polarises.append([word, sentiment])
 
-    
-###Écriture dans le fichier ####
-import csv 
-
-with open('resultats.csv', mode='w', newline='', encoding='utf-8') as fichier:
+# Sauvegarde CSV
+with open('resultats_verbes_adjectifs.csv', mode='w', newline='', encoding='utf-8') as fichier:
     writer = csv.writer(fichier)
-    writer.writerows(mots_polarise)    
+    writer.writerow(["Mot", "Sentiment"])
+    writer.writerows(mots_polarises)
 
+print("✅ Fichier CSV sauvegardé sous 'resultats_verbes_adjectifs.csv'")
