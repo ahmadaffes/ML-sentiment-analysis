@@ -23,7 +23,7 @@ def verif_neg(tweet):
     return 1
 
 # Charger les tweets
-with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
+with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l'en-tête
     tot_neg=0
