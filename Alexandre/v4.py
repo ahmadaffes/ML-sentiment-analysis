@@ -72,9 +72,9 @@ with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
 
         if polarities:
             score = sum(polarities) / len(polarities)
-            if score > 0.2:
+            if score > 0.3:
                 global_sentiment = "POS"
-            elif score < -0.2:
+            elif score < -0.3:
                 global_sentiment = "NEG"
             else:
                 global_sentiment = "NEU"
@@ -87,6 +87,10 @@ with open("RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
 # DataFrame résultats
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
 df_word_pos = pd.DataFrame(list(word_pos_set), columns=["Mot", "Nature"])
+
+#df_sentiments.to_csv("./Alexandre/tweets_classes.csv", index=False, sep=";", encoding="utf-8")
+#df_word_pos.to_csv("adjectifs_et_verbes.csv", index=False, sep=";", encoding="utf-8")
+
 
 import matplotlib.pyplot as plt
 
@@ -101,5 +105,19 @@ plt.xlabel("Score moyen du tweet")
 plt.ylabel("Nombre de tweets")
 plt.grid(axis="y", linestyle="--", alpha=0.7)
 plt.tight_layout()
-plt.savefig("histogramme_sentiments.png")
+#plt.savefig("histogramme_sentiments.png")
+plt.show()
+
+
+# Affichage de la répartition des sentiments (POS, NEU, NEG)
+plt.figure(figsize=(6, 4))
+sentiment_counts = df_sentiments["Sentiment"].value_counts().reindex(["POS", "NEU", "NEG"], fill_value=0)
+sentiment_counts.plot(kind="bar", color=["green", "gray", "red"])
+plt.title("Répartition des sentiments des tweets")
+plt.xlabel("Sentiment")
+plt.ylabel("Nombre de tweets")
+plt.xticks(rotation=0)
+plt.grid(axis="y", linestyle="--", alpha=0.7)
+plt.tight_layout()
+# plt.savefig("barplot_sentiments.png")
 plt.show()
