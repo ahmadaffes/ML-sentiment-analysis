@@ -7,13 +7,17 @@ import matplotlib.pyplot as plt
 from collections import Counter
 import numpy as np
 from sklearn.model_selection import GridSearchCV
+from gensim.models import Word2Vec, word2vec
+import re 
 
-df = pd.read_csv("database.csv")
-df = df.dropna(subset=['label'])
+#df = pd.read_csv("database.csv")
+df = pd.read_csv("resultats_sentiments.csv", sep=";")
+df = df.dropna(subset=['Sentiment'])
 
-# Vectorisation TF-IDF
-tfidf = TfidfVectorizer(max_features=4000)
-X = tfidf.fit_transform(df['cleaned_text']).toarray()
+sentiment_map = {'NEU': 0, 'POS': 1, 'NEG': -1}
+df['label'] = df['Sentiment'].map(sentiment_map)
+tfidf = TfidfVectorizer()
+X = tfidf.fit_transform(df['Cleaned']).toarray()
 y = df['label']
 
 # Séparation train/test
@@ -28,7 +32,7 @@ class_weight = {cls: 1.0 / prop for cls, prop in proportions.items()}
 param_grid = {
     'n_estimators': [50, 100, 200, 300],
     'max_depth': [6, 8, 10, 15],
-    'min_samples_split': [4, 6, 10],
+    'min_samples_split': [4, 6, 10, 12],
     'min_samples_leaf': [2, 4, 6, 8],
     'max_features': ['sqrt', 'log2']
 }

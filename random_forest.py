@@ -5,15 +5,74 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, ConfusionMatrixDisplay
 import matplotlib.pyplot as plt
 from collections import Counter
+from gensim.models import Word2Vec, word2vec
 import numpy as np
+import re 
 
-df = pd.read_csv("database.csv")
-df = df.dropna(subset=['label'])
+#df = pd.read_csv("database.csv")
+df = pd.read_csv("resultats_sentiments.csv", sep=";")
+df = df.dropna(subset=['Sentiment'])
+
+sentiment_map = {'NEU': 0, 'POS': 1, 'NEG': -1}
+df['label'] = df['Sentiment'].map(sentiment_map)
+
+#meilleur: 
+'''rf = RandomForestClassifier(
+    n_estimators=200,
+    max_depth=6,               # ← limite la profondeur de chaque arbre
+    min_samples_split=4,       # ← au moins 10 échantillons pour diviser un noeud
+    min_samples_leaf=2,         # ← au moins 5 échantillons par feuille
+    max_features='sqrt',        # ← moins de features à chaque split (plus de diversité)
+    class_weight= class_weight,
+    random_state=42
+)'''
+
+'''
+tfidf = TfidfVectorizer()
+tfidf_matrix = tfidf.fit_transform(df['Cleaned'])
+tfidf_feature_names = tfidf.get_feature_names_out()
+
+tfidf_vocab = {word: idx for idx, word in enumerate(tfidf_feature_names)}
+
+# 3. Fonction de moyenne pondérée par tfidf
+
+def tokenize(text):
+    return re.findall(r'\b\w+\b', text.lower())
+sentences = [doc.split() for doc in df['Cleaned']]
+w2v_model = Word2Vec(
+    sentences,
+    vector_size=100,   # dimension des vecteurs
+    window=5,          # taille de la fenêtre de contexte
+    min_count=1,       # ignorer les mots qui apparaissent moins de 1 fois (ici on garde tous)
+    workers=4,         # nombre de threads parallèles
+    seed=42            # pour reproductibilité
+)
+
+def document_vector_tfidf(doc):
+    words = tokenize(doc)
+    word_vecs = []
+    weights = []
+    for word in words:
+        if word in w2v_model.wv and word in tfidf_vocab:
+            vec = w2v_model.wv[word]
+            tfidf_idx = tfidf_vocab[word]
+            tfidf_weight = tfidf_matrix[df.index[df['Cleaned'] == doc][0], tfidf_idx]
+            word_vecs.append(vec * tfidf_weight)
+            weights.append(tfidf_weight)
+    if len(word_vecs) == 0:
+        return np.zeros(w2v_model.vector_size)
+    else:
+        return np.sum(word_vecs, axis=0) / np.sum(weights)
+# Exemple d'application pour obtenir X
+X = np.array(df['Cleaned'].apply(document_vector_tfidf).tolist())
+'''
+
 
 # Vectorisation TF-IDF
 tfidf = TfidfVectorizer()
+X = tfidf.fit_transform(df['Cleaned']).toarray()
 
-X = tfidf.fit_transform(df['cleaned_text']).toarray()
+
 y = df['label']
 
 # Séparation train/test
@@ -27,7 +86,7 @@ class_weight = {cls: 1.0 / prop for cls, prop in proportions.items()}
 class_weight[1.0] = class_weight[1.0]
 # Modèle Random Forest avec pondération équilibrée
 rf = RandomForestClassifier(
-    n_estimators=200,
+    n_estimators=300,
     max_depth=15,               # ← limite la profondeur de chaque arbre
     min_samples_split=4,       # ← au moins 10 échantillons pour diviser un noeud
     min_samples_leaf=2,         # ← au moins 5 échantillons par feuille
