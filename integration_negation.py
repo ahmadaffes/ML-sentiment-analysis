@@ -17,8 +17,8 @@ nltk.download('averaged_perceptron_tagger_eng')
 nltk.download('stopwords')
 
 # Charger les mots avec polarité
-#df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_polarises-3.csv", sep=";")
-df_polarites = pd.read_csv("mots_polarises-3.csv", sep=";")
+df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_polarises-3.csv", sep=";")
+#df_polarites = pd.read_csv("mots_polarises-3.csv", sep=";")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
 }
@@ -36,7 +36,7 @@ verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}
 
 #fonction de verification des négations
 negations = {
-    "no", "not", "n't", "never", "none", "nobody", "nothing", "nowhere", "neither", "cannot", "can't", "don't", "doesn't", "won't", "isn't", "wasn't", "didn't", "hadn't", "shouldn't"
+    "no", "not", "n't", "never", "none", "nobody", "nothing", "nowhere", "neither", "cannot"
 }
 
 def verif_neg(tweet):
@@ -50,12 +50,11 @@ def verif_neg(tweet):
     return 1
 
 # Analyse des tweets
-#with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
-with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
+with open('/content/drive/MyDrive/csv/RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
+#with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
     for row in reader:
-        polarities = []         #on y rentrera les differents indicateurs positif +1 ou negatifs -1 du tweet
         tweet_id = int(row[0].strip('"'))
         tweet_text = row[1].strip('"')
 
@@ -71,47 +70,64 @@ with open('RihannaConcert2016En.txt', "r", encoding="utf-8") as f:
         # Enlever les videos
         tweet_text = re.sub(r"\[\[.*?\]\]", "", tweet_text)
         
-        # separation en proposition et analyse négation
-        propositions = re.split(r'[.,;:!?…_-]+', tweet_text)
-        for prop in propositions:
-          if verif_neg(prop)==1:
-            polarities.append(-1)
-            
-        cleaned_text = re.sub(r"[^\w\s]", "", tweet_text.lower()) #pour la ponctuation
-
-        if cleaned_text in seen_texts:
+        if tweet_text in seen_texts:
             continue
-        seen_texts.add(cleaned_text)
+        seen_texts.add(tweet_text)
 
-        # POS tagging
-        words = word_tokenize(cleaned_text)
-        tagged = pos_tag(words)
-
-        for word, tag in tagged:
+        # separation en proposition et analyse négation
+        #propositions = re.split(r'[.,;:!?…_-]+', tweet_text)
+        propositions = re.split(r'[.,;:!?…_\-]+|\b(?:and|or|but|so|because|although|however|though|yet|while|whereas)\b', tweet_text)
+        sc_prop =[]
+        longpol =0
+        'print(tweet_text)'
+        for prop in propositions:
+          polarities = []         #on y rentrera les differents indicateurs positif +1 ou negatifs -1 du tweet
+          if verif_neg(prop)==1:
+            valeur_neg =-1
+          else:
+            valeur_neg = 1
+          #cleaned_text = re.sub(r"[^\w\s]", "", prop.lower()) #pour la ponctuation
+          'print(prop)'
+          # POS tagging
+          words = word_tokenize(prop)
+          tagged = pos_tag(words)
+          for word, tag in tagged:
             if word not in stopwords_en and (tag in adjective_tags or tag in verb_tags):
                 word_pos_set.add((word, tag))
                 sentiment = polarite_dict.get(word)
 
-                if sentiment == "POS":
-                    polarities.append(1)
-                elif sentiment == "NEG":
-                    polarities.append(-1)
+                if sentiment == "POS1":
+                    polarities.append(0.5*valeur_neg)
+                elif sentiment == "POS2":
+                    polarities.append(1*valeur_neg)
+                elif sentiment == "NEG1":
+                    polarities.append(-0.5*valeur_neg)
+                elif sentiment == "NEG2":
+                    polarities.append(-1*valeur_neg)
                 elif sentiment == "NEU":
                     polarities.append(0)
                 # OUT est ignoré notament mot deja traité avec negation
-
-        if polarities:
-            score = sum(polarities) / len(polarities)
-            if score > 0.2:
-                global_sentiment = "POS"
-            elif score < -0.2:
-                global_sentiment = "NEG"
-            else:
-                global_sentiment = "NEU"
+                '''print(polarities)
+                print(word)'''
+          if polarities:
+            sc_prop.append(sum(polarities))
+            longpol += len(polarities)
+        if sc_prop:    
+          score = sum(sc_prop)/longpol
+          if score > 0.2:
+            global_sentiment = "POS"
+          elif score < -0.2:
+            global_sentiment = "NEG"
+          else:
+            global_sentiment = "NEU"
         else:
-            global_sentiment = "NEU"  # Aucun mot trouvé
+          global_sentiment = "NEU"  # Aucun mot trouvé
+        '''print(sc_prop)
+        print(score)
+        print(global_sentiment)
+        print('________________')'''
 
-        tweet_data.append((tweet_id, tweet_text, cleaned_text, global_sentiment, round(score, 3) if polarities else 0))
+        tweet_data.append((tweet_id, tweet_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
 
 
 # DataFrame résultats
