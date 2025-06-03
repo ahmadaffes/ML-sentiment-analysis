@@ -115,11 +115,12 @@ plt.show()
 pd.set_option('display.max_colwidth', None)
 tweets_positifs = df[(df['vader_score'] >= 0.05) & (df['sentiment_polarity'] >= 0.05)]
 tweets_negatifs = df[(df['vader_score'] <= -0.05) & (df['sentiment_polarity'] <= -0.05)]
-tweets_neutres = df[(df['vader_score'] > -0.05) & (df['vader_score'] < 0.05) & 
-                    (df['sentiment_polarity'] > -0.05) & (df['sentiment_polarity'] < 0.05)]
-tweets_non_classes = df.drop(tweets_positifs.index)\
-                       .drop(tweets_negatifs.index)\
-                       .drop(tweets_neutres.index)
+
+tweets_non_classes = df[(df['vader_score'] > 0.05) & (df['sentiment_polarity'] < -0.05) |
+                    (df['sentiment_polarity'] > 0.05) & (df['sentiment_polarity'] < -0.05)]
+tweets_neutres = df.drop(
+    tweets_positifs.index.union(tweets_negatifs.index).union(tweets_non_classes.index)
+)
 
 tweets_positifs.to_csv("tweets_positifs.csv", index=False)
 tweets_negatifs.to_csv("tweets_negatifs.csv", index=False)
