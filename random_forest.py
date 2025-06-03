@@ -11,7 +11,8 @@ df = pd.read_csv("database.csv")
 df = df.dropna(subset=['label'])
 
 # Vectorisation TF-IDF
-tfidf = TfidfVectorizer(max_features=4000)
+tfidf = TfidfVectorizer()
+
 X = tfidf.fit_transform(df['cleaned_text']).toarray()
 y = df['label']
 

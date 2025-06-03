@@ -26,10 +26,10 @@ proportions = {cls: count / total for cls, count in counts.items()}
 class_weight = {cls: 1.0 / prop for cls, prop in proportions.items()}
 
 param_grid = {
-    'n_estimators': [100, 200, 300],
-    'max_depth': [8, 10, 15],
+    'n_estimators': [50, 100, 200, 300],
+    'max_depth': [6, 8, 10, 15],
     'min_samples_split': [4, 6, 10],
-    'min_samples_leaf': [2, 4, 6],
+    'min_samples_leaf': [2, 4, 6, 8],
     'max_features': ['sqrt', 'log2']
 }
 
