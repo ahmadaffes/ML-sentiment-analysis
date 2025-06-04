@@ -58,8 +58,6 @@ def verif_neg(tweet):
 with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
     df_tweets = pd.read_csv("twitter_dataset.csv", quotechar='"', encoding="utf-8")
     for i, row in df_tweets.iterrows():
-        if i == 10000:
-            break
         tweet_id = int(row["Tweet_ID"])
         tweet_likes = int(row["Likes"])
         tweet_retweets = int(row["Retweets"])
@@ -193,5 +191,5 @@ plt.xlabel("Sentiment")
 plt.ylabel("Nombre de tweets")
 plt.grid(axis="y", linestyle="--", alpha=0.6)
 plt.tight_layout()
-#plt.savefig("barplot_sentiments_labels.png")
+plt.savefig("barplot_sentiments_labels.png")
 plt.show()
