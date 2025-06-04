@@ -12,6 +12,21 @@ from nltk import word_tokenize, pos_tag
 # nltk.download('wordnet')
 # nltk.download('averaged_perceptron_tagger')
 
+
+
+from nltk.corpus import wordnet
+
+def get_wordnet_pos(treebank_tag):
+    """Convertit les tags Penn Treebank en tags WordNet pour lemmatization"""
+    if treebank_tag.startswith('J'):
+        return wordnet.ADJ
+    elif treebank_tag.startswith('V'):
+        return wordnet.VERB
+    else:
+        return wordnet.NOUN  # Par défaut
+
+
+
 seen_texts = set()
 all_cleaned_texts = []
 # Charger les tweets
@@ -20,7 +35,7 @@ with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
     for i, row in enumerate(reader):
-        if i == 2000:
+        if i == 10000:
             break
         tweet_id = int(row[0])
         tweet_text = row[2].strip('"')
@@ -48,18 +63,20 @@ lemmatizer = WordNetLemmatizer()
 adjective_tags = {"JJ", "JJR", "JJS"}
 verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}
 
+
 filtered_words = set()
 
-# Traitement de chaque ligne
 for line in all_cleaned_texts:
     tokens = word_tokenize(line)
     tagged = pos_tag(tokens)
     for word, tag in tagged:
         if word in stop_words or len(word) <= 2 or any(c.isdigit() for c in word):
             continue
-        lemma = lemmatizer.lemmatize(word)
+        wn_tag = get_wordnet_pos(tag)
+        lemma = lemmatizer.lemmatize(word, pos=wn_tag)
         if tag in adjective_tags or tag in verb_tags:
             filtered_words.add(lemma)
+
 
 filtered_words = sorted(filtered_words)
 

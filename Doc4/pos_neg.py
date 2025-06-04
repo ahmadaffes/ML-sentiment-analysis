@@ -56,18 +56,17 @@ def verif_neg(tweet):
 
 # Analyse des tweets
 with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
-#with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
-    reader = csv.reader(f)
-    next(reader)  # Ignorer l’en-tête
-    for i, row in enumerate(reader):
-        if i == 1000:
+    df_tweets = pd.read_csv("twitter_dataset.csv", quotechar='"', encoding="utf-8")
+    for i, row in df_tweets.iterrows():
+        if i == 10000:
             break
-        tweet_id = int(row[0])
-        tweet_text = row[2].strip('"')
+        tweet_id = int(row["Tweet_ID"])  # ou "TweetID", adapte selon les noms de colonnes
+        tweet_text = str(row["Text"])  # adapte ce nom aussi
+        original_text = re.sub(r"\s+", " ", tweet_text).strip()
 
         # Nettoyage
         # Nettoyage basique du texte : suppression des URLs, hashtags, mentions
-        tweet_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text)
+        tweet_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text).strip('"')
         # Supprimer les chiffres
         tweet_text = re.sub(r"\d+", "", tweet_text)
         # Passer en minuscules
@@ -139,7 +138,7 @@ with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
         print(tweet_text)
         print('________________')'''
 
-        tweet_data.append((tweet_id, tweet_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
+        tweet_data.append((tweet_id, original_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
 
 
 # DataFrame résultats
@@ -178,9 +177,6 @@ except PermissionError:
 
 import matplotlib.pyplot as plt
 import seaborn as sns
-
-# Créer le DataFrame avec les scores
-df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
 
 # Compter le nombre de tweets par type de sentiment
 sentiment_counts = df_sentiments["Sentiment"].value_counts().sort_index()
