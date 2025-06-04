@@ -1,4 +1,5 @@
 import nltk
+import pandas as pd
 import re
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
@@ -6,24 +7,19 @@ from collections import Counter
 from nltk.sentiment import SentimentIntensityAnalyzer
 
 # Télécharger les ressources nécessaires
-"""nltk.download('punkt')
+"""
+nltk.download('punkt')
 nltk.download('stopwords')
-nltk.download('wordnet')"""
+nltk.download('wordnet')
+"""
 
-# Lire le fichier texte
-with open("CorpusEventTwitter/RihannaConcert2016En.txt", "r", encoding="utf-8") as file:
-    lines = file.readlines()
+# Lire le fichier Excel
+df = pd.read_excel('Labeling_Axel.xlsx', engine='openpyxl')
 
-# Nettoyer les tweets
-def clean_tweet(text):
-    text = re.sub(r"http\S+", "", text)  # Supprimer les URLs
-    text = re.sub(r"RT", "", text)       # Supprimer "RT"
-    text = re.sub(r"@\w+", "", text)     # Supprimer les mentions
-    text = re.sub(r"#\w+", "", text)     # Supprimer les hashtags
-    text = re.sub(r"[^\w\s]", "", text)  # Supprimer la ponctuation
-    return text.lower().strip()
+# Extraire la colonne "x$" et la convertir en liste
+cleaned_lines = df['cleaned_text'].tolist()
 
-cleaned_lines = [clean_tweet(line) for line in lines]
+
 
 sia = SentimentIntensityAnalyzer()
 
@@ -66,17 +62,25 @@ pourcentage_Neu =0
 pourcentage_Neg =0
 pourcentage_Pos =0
 
-
-for i in range(len(lines)):
+data = []
+for i in range(len(cleaned_lines)):
     scores = sia.polarity_scores(cleaned_lines[i])
     decision = detect_orientation_with_compound(scores) 
     if decision == "neutre":
         pourcentage_Neu += 1
+        data.append([i,0,cleaned_lines[i]])
     elif decision =="negative":
         pourcentage_Neg += 1
+        data.append([i,-1,cleaned_lines[i]])
+
     else:
-       pourcentage_Pos += 1 
+        pourcentage_Pos += 1 
+        data.append([i,1,cleaned_lines[i]])
+
+       
+  
     
+"""  
 print("Le pourcentage des tweet neutre est : ")
 print((pourcentage_Neu/len(lines))*100)
 
@@ -85,6 +89,16 @@ print((pourcentage_Neg/len(lines))*100)
 
 print("Le pourcentage des tweet positive est : ")
 print((pourcentage_Pos/len(lines))*100)
+     """
+     
+###Écriture dans le fichier ####
+import csv 
+
+with open('Labelling_Ahmed.csv', mode='w', newline='', encoding='utf-8') as fichier:
+    writer = csv.writer(fichier)
+    writer.writerows(data)    
+     
+     
         
 
 # Tokenisation, suppression des stopwords et lemmatisation

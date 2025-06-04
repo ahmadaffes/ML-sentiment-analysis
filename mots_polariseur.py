@@ -43,9 +43,6 @@ all_words = list(set(all_words))
 all_words = [mot for mot in all_words if not any(c.isdigit() for c in mot)]
 
 
-#print(all_words)
-
-
 ##### Input ####
 mots_polarise = []
 
@@ -65,7 +62,7 @@ for i in all_words:
         else:
             print("faut taper neu, pos ou neg")
     mots_polarise.append([i,m])
-    
+
 #### Fin Input###
 
     
