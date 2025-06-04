@@ -1,24 +1,15 @@
 import nltk
 import pandas as pd
+import csv 
 import re
-from nltk.corpus import stopwords
-from nltk.stem import WordNetLemmatizer
 from collections import Counter
 from nltk.sentiment import SentimentIntensityAnalyzer
+import matplotlib.pyplot as plt
 
-# Télécharger les ressources nécessaires
-"""
-nltk.download('punkt')
-nltk.download('stopwords')
-nltk.download('wordnet')
-"""
 
 # Lire le fichier Excel
 df = pd.read_excel('Labeling_Axel.xlsx', engine='openpyxl')
-
-# Extraire la colonne "x$" et la convertir en liste
 cleaned_lines = df['cleaned_text'].tolist()
-
 
 
 sia = SentimentIntensityAnalyzer()
@@ -58,9 +49,12 @@ def detect_orientation_with_compound(scores):
             return 'neutre'
     else:
         return detect_orientation(scores)
-pourcentage_Neu =0
-pourcentage_Neg =0
-pourcentage_Pos =0
+
+
+#### Remplir la fichier csv et calcul des pourcentages
+
+pourcentage_Neu, pourcentage_Neg, pourcentage_Pos =0,0,0
+
 
 data = []
 for i in range(len(cleaned_lines)):
@@ -69,6 +63,7 @@ for i in range(len(cleaned_lines)):
     if decision == "neutre":
         pourcentage_Neu += 1
         data.append([i,0,cleaned_lines[i]])
+    
     elif decision =="negative":
         pourcentage_Neg += 1
         data.append([i,-1,cleaned_lines[i]])
@@ -77,40 +72,42 @@ for i in range(len(cleaned_lines)):
         pourcentage_Pos += 1 
         data.append([i,1,cleaned_lines[i]])
 
-       
-  
-    
-"""  
+        
+
+pourcentage_Neu = (pourcentage_Neu/len(cleaned_lines))*100
+pourcentage_Neg = (pourcentage_Neg/len(cleaned_lines))*100
+pourcentage_Pos = (pourcentage_Pos/len(cleaned_lines))*100
+
 print("Le pourcentage des tweet neutre est : ")
-print((pourcentage_Neu/len(lines))*100)
+print(pourcentage_Neu)
 
 print("Le pourcentage des tweet negative est : ")
-print((pourcentage_Neg/len(lines))*100)
+print(pourcentage_Neg)
 
 print("Le pourcentage des tweet positive est : ")
-print((pourcentage_Pos/len(lines))*100)
-     """
+print(pourcentage_Pos)
+     
      
 ###Écriture dans le fichier ####
-import csv 
 
 with open('Labelling_Ahmed.csv', mode='w', newline='', encoding='utf-8') as fichier:
     writer = csv.writer(fichier)
     writer.writerows(data)    
      
-     
-        
 
-# Tokenisation, suppression des stopwords et lemmatisation
-"""stop_words = set(stopwords.words("english"))
-lemmatizer = WordNetLemmatizer()
+# Labels pour chaque part
+labels = ['pourcentage_Neu', 'pourcentage_Neg', 'pourcentage_Pos']
+values = [pourcentage_Neu, pourcentage_Neg, pourcentage_Pos]
 
-def process_line(line):
-    tokens = nltk.word_tokenize(line)
-    return [lemmatizer.lemmatize(word) for word in tokens if word not in stop_words and len(word) > 2]
+# Création du graphique circulaire
+plt.pie(values, labels=labels, autopct='%1.1f%%', startangle=90)
 
+# Rendre le graphique circulaire (sinon c’est une ellipse)
+plt.axis('equal')
 
-tokenized = [process_line(line) for line in cleaned_lines]
+# Afficher le graphique
+plt.title("Répartition en pourcentages")
+plt.show()
+    
 
-"""
 

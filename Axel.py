@@ -70,36 +70,53 @@ import matplotlib.pyplot as plt
 df['vader_score'] = df['cleaned_text'].apply(lambda x: analyzer.polarity_scores(x)['compound'])
 
 # --- Plot des histogrammes normalisés ---
+import matplotlib.pyplot as plt
+
+# Supposons que tu veux classer les sentiments en : négatif, neutre, positif
+def get_sentiment_counts(scores):
+    negative = sum(score < -0.05 for score in scores)
+    neutral = sum(-0.05 <= score <= 0.05 for score in scores)
+    positive = sum(score > 0.05 for score in scores)
+    return [negative, neutral, positive]
+
+# Calcul des proportions
+textblob_counts = get_sentiment_counts(df['sentiment_polarity'])
+vader_counts = get_sentiment_counts(df['vader_score'])
+
+labels = ['Négatif', 'Neutre', 'Positif']
+colors = ['lightcoral', 'gold', 'lightgreen']
+
+# Création des camemberts
 fig, axes = plt.subplots(1, 2, figsize=(14, 6))
 
 # TextBlob
-axes[0].hist(
-    df['sentiment_polarity'],
-    bins=10,
-    color='skyblue',
-    edgecolor='black',
-    weights=[1/len(df)] * len(df)
+axes[0].pie(
+    textblob_counts,
+    labels=labels,
+    autopct='%1.1f%%',
+    colors=colors,
+    startangle=90
 )
-axes[0].set_title('Polarité des sentiments (TextBlob)')
-axes[0].set_xlabel('Polarité')
-axes[0].set_ylabel('Proportion')
-axes[0].grid(True)
+axes[0].set_title('Répartition des sentiments (TextBlob)')
+axes[0].axis('equal')  # Cercle parfait
 
 # VADER
-axes[1].hist(
-    df['vader_score'],
-    bins=10,
-    color='lightgreen',
-    edgecolor='black',
-    weights=[1/len(df)] * len(df)
+axes[1].pie(
+    vader_counts,
+    labels=labels,
+    autopct='%1.1f%%',
+    colors=colors,
+    startangle=90
 )
-axes[1].set_title('Polarité des sentiments (VADER)')
-axes[1].set_xlabel('Score compound')
-axes[1].set_ylabel('Proportion')
-axes[1].grid(True)
+axes[1].set_title('Répartition des sentiments (VADER)')
+axes[1].axis('equal')
 
 plt.tight_layout()
 plt.show()
+
+
+
+
 pd.set_option('display.max_colwidth', None)
 tweets_positifs = df[(df['vader_score'] >= 0.03) & (df['sentiment_polarity'] >= 0.03)]
 tweets_negatifs = df[(df['vader_score'] <= -0.03) & (df['sentiment_polarity'] <= -0.03)]

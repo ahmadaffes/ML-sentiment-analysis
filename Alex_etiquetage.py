@@ -109,6 +109,36 @@ for cleaned_text in cleaned_lines:
     global_sentiment = "NEU"  # Aucun mot trouvé
   tweet_data.append([cleaned_text, global_sentiment])
 
+pourcentage_Neu, pourcentage_Neg, pourcentage_Pos =0,0,0
+
+for i in range(len(tweet_data)):
+  if tweet_data[i][1] == 'NEU':
+    pourcentage_Neu += 1
+  elif tweet_data[i][1] == 'POS':
+    pourcentage_Pos += 1
+  else:
+    pourcentage_Neg += 1
+
+pourcentage_Neu = (pourcentage_Neu/len(tweet_data))*100
+pourcentage_Neg = (pourcentage_Neg/len(tweet_data))*100
+pourcentage_Pos = (pourcentage_Pos/len(tweet_data))*100
+
+
+# Labels pour chaque part
+labels = ['pourcentage_Neu', 'pourcentage_Neg', 'pourcentage_Pos']
+values = [pourcentage_Neu, pourcentage_Neg, pourcentage_Pos]
+
+# Création du graphique circulaire
+plt.pie(values, labels=labels, autopct='%1.1f%%', startangle=90)
+
+# Rendre le graphique circulaire (sinon c’est une ellipse)
+plt.axis('equal')
+
+# Afficher le graphique
+plt.title("Répartition en pourcentages")
+plt.show()
+    
+
 
 
 
@@ -117,17 +147,5 @@ df = pd.DataFrame(tweet_data)
 df.to_excel("Label_Alex.xlsx", index=False, header=False)
 
 
-# DataFrame résultats
-#df_sentiments = pd.DataFrame(tweet_data, columns=["Cleaned", "Sentiment", "Score"])
 
 
-"""# Affichage de l'histogramme
-plt.figure(figsize=(10, 6))
-plt.hist(df_sentiments["Score"], bins=20, color="skyblue", edgecolor="black")
-plt.title("Répartition des scores de sentiment des tweets")
-plt.xlabel("Score moyen du tweet")
-plt.ylabel("Nombre de tweets")
-plt.grid(axis="y", linestyle="--", alpha=0.7)
-plt.tight_layout()
-plt.savefig("histogramme_sentiments.png")
-plt.show()"""
