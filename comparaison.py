@@ -52,7 +52,7 @@ def classifier_labels(liste1, liste2, liste3):
 
     return resultat
 
-Labels = classifier_labels(Label_Manuel, Label_Axel, Label_Ahmed)
+#Labels = classifier_labels(Label_Manuel, Label_Axel, Label_Ahmed)
 
 ######## Fin classification "######"
 
@@ -127,15 +127,44 @@ def donner_des_poids(tableau):
     pourcentage_faux_0_Ax = (tableau[3][2]/ ref_pos)
     pourcentage_vrai_m1_Ax = (tableau[6][2]/ ref_pos)
     pourcentage_faux_m1_Ax = (tableau[5][2]/ ref_pos)
-    #Labels = []
     
-    #print()
-    #for i in range(len(tweets_cleaned)):
-     #   if 
+    Labels = []
+    for i,j in zip(Label_Ahmed,Label_Axel):
         
-
-#print(donner_des_poids(tableau= comparaison()))
+        if i == 1 and j == 0:
+            if pourcentage_vrai_1_Ah > pourcentage_vrai_0_Ax:
+                Labels.append(i)
+            else:
+                Labels.append(j)
+        elif i == 0 and j == 1:
+            if pourcentage_vrai_0_Ah > pourcentage_vrai_1_Ax:
+                Labels.append(i)
+            else:
+                Labels.append(j)            
         
+        elif i == 0 and j == -1:
+            if pourcentage_vrai_0_Ah > pourcentage_vrai_m1_Ax:
+                Labels.append(i)
+            else:
+                Labels.append(j)
+        elif i == -1 and j == 0:
+            if pourcentage_vrai_m1_Ah > pourcentage_vrai_0_Ax:
+                Labels.append(i)
+            else:
+                Labels.append(j)       
+            
+        elif (i != j ) and i != 0:
+            Labels.append("mixed")
+            #print('test')
+        else:
+            Labels.append(i)
+            #print('test')
+    return Labels    
+                
+    
+Labels = donner_des_poids(tableau)  
+    
+       
 
 ##### Fin comparaison ####
 
