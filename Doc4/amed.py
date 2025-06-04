@@ -1,6 +1,7 @@
 import nltk
 import re
 import csv
+import os
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from nltk import word_tokenize, pos_tag
@@ -12,8 +13,8 @@ from nltk import word_tokenize, pos_tag
 # nltk.download('averaged_perceptron_tagger')
 
 # Charger les tweets
-with open("/content/drive/MyDrive/csv/twitter_dataset.csv", "r", encoding="utf-8") as file:
-    lines = [next(file) for _ in range(100)]
+with open("twitter_dataset.csv", "r", encoding="utf-8") as file:
+    lines = [next(file) for _ in range(200)]
 
 # Nettoyage des tweets
 def clean_tweet(text):
@@ -44,6 +45,16 @@ for line in cleaned_lines:
 
 filtered_words = sorted(filtered_words)
 
+### Chargement des mots déjà annotés (si le fichier existe)
+annotated_words = set()
+if os.path.exists("resultats_verbes_adjectifs.csv"):
+    with open("resultats_verbes_adjectifs.csv", mode="r", encoding="utf-8") as fichier:
+        reader = csv.reader(fichier)
+        next(reader)  # Ignorer l'en-tête
+        for row in reader:
+            if row:
+                annotated_words.add(row[0])
+
 ### Annotation manuelle des mots
 def test_input(val):
     return val in ["NEU", "POS1", "NEG1", "NEG2", "POS2", "OUT"]
@@ -51,6 +62,8 @@ def test_input(val):
 mots_polarises = []
 
 for word in filtered_words:
+    if word in annotated_words:
+        continue  # Ne pas redemander si déjà annoté
     while True:
         sentiment = input(f"Le mot : '{word}' est-il POS1, POS2, NEG1, NEG2, NEU ou OUT ? : ").strip().upper()
         if test_input(sentiment):
@@ -59,10 +72,13 @@ for word in filtered_words:
             print("⚠️ Saisie invalide. Utilisez : POS1, POS2, NEG1, NEG2, NEU ou OUT.")
     mots_polarises.append([word, sentiment])
 
-# Écriture dans un fichier CSV
-with open('resultats_verbes_adjectifs.csv', mode='w', newline='', encoding='utf-8') as fichier:
+# Ajout au fichier CSV existant (ou création s’il n’existe pas)
+write_header = not os.path.exists("resultats_verbes_adjectifs.csv")
+
+with open("resultats_verbes_adjectifs.csv", mode="a", newline="", encoding="utf-8") as fichier:
     writer = csv.writer(fichier)
-    writer.writerow(["Mot", "Sentiment"])
+    if write_header:
+        writer.writerow(["Mot", "Sentiment"])
     writer.writerows(mots_polarises)
 
-print("✅ Fichier CSV sauvegardé sous 'resultats_verbes_adjectifs.csv'")
+print("✅ Fichier CSV mis à jour avec les nouveaux mots annotés.")

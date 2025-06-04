@@ -58,11 +58,9 @@ def verif_neg(tweet):
 #with open('/content/drive/MyDrive/csv/RihannaConcert2016En_neg.txt', "r", encoding="utf-8") as f:
 with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
     lines = [next(f) for _ in range(100)]
-    #reader = csv.reader(f)
-    #next(reader)  # Ignorer l’en-tête
-    for row in lines[1:]:
-        print(row[0])
-        print(type(row[0]))
+    reader = csv.reader(f)
+    next(reader)  # Ignorer l’en-tête
+    for row in reader:
         tweet_id = int(row[0])
         tweet_text = row[2].strip('"')
 
@@ -146,11 +144,41 @@ with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
 # DataFrame résultats
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
 
+import os
+
+# Créer le DataFrame avec les nouveaux scores
+df_nouveau = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
+
+csv_path = "resultats_tweets_sentiments.csv"
+
+if os.path.exists(csv_path):
+    # Charger l'existant
+    df_existant = pd.read_csv(csv_path, sep=";")
+
+    # Fusionner sur l'ID (mise à jour ou ajout de nouveaux tweets)
+    df_maj = pd.merge(df_existant, df_nouveau, on="ID", how="outer", suffixes=("_ancien", ""))
+    
+    # Si les colonnes doublent, on choisit les plus récentes
+    for col in ["Original", "Cleaned", "Sentiment", "Score"]:
+        if f"{col}_ancien" in df_maj.columns:
+            df_maj[col] = df_maj[col].combine_first(df_maj[f"{col}_ancien"])
+            df_maj.drop(columns=[f"{col}_ancien"], inplace=True)
+
+    df_final = df_maj
+else:
+    # Fichier n'existe pas, on utilise directement les nouveaux résultats
+    df_final = df_nouveau
+
+# Enregistrement (création ou mise à jour)
+df_final.to_csv(csv_path, index=False, sep=";")
+print("✅ Fichier 'resultats_tweets_sentiments.csv' sauvegardé ou mis à jour.")
+
+
 import matplotlib.pyplot as plt
 
 # Créer le DataFrame avec les scores
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
-
+df_sentiments.to_csv("resultats_tweets_sentiments.csv", index=False, sep=";")
 # Affichage de l'histogramme
 plt.figure(figsize=(10, 6))
 plt.hist(df_sentiments["Score"], bins=20, color="skyblue", edgecolor="black")
