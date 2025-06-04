@@ -22,8 +22,8 @@ lemmatizer = WordNetLemmatizer()
 
 
 # Charger les mots avec polarité
-df_polarites = pd.read_csv("res_fusionnes.csv", sep=",")
-#df_polarites = pd.read_csv("resultats_verbes_adjectifs.csv", sep=",")
+#df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_sentiments_20p.csv", sep=";")
+df_polarites = pd.read_csv("mots_sentiments_20p.csv", sep=",")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
 }
@@ -55,15 +55,12 @@ def verif_neg(tweet):
     return 1
 
 # Analyse des tweets
+#with open('/content/drive/MyDrive/csv/twitter_dataset.csv', "r", encoding="utf-8") as f:
 with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
     df_tweets = pd.read_csv(f, quotechar='"', encoding="utf-8")
     for i, row in df_tweets.iterrows():
-        if i == 10000:
-            break
-        tweet_id = int(row["Tweet_ID"]) 
-        tweet_likes = int(row["Likes"])
-        tweet_retweets = int(row["Retweets"])
-        tweet_text = str(row["Text"]) 
+        tweet_id = int(row["Tweet_ID"])  # ou "TweetID", adapte selon les noms de colonnes
+        tweet_text = str(row["Text"])  # adapte ce nom aussi
         original_text = re.sub(r"\s+", " ", tweet_text).strip()
 
         # Nettoyage
@@ -140,15 +137,16 @@ with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
         print(tweet_text)
         print('________________')'''
 
-        tweet_data.append((tweet_id, original_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0, tweet_likes, tweet_retweets))
+        tweet_data.append((tweet_id, original_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
 
 
 # DataFrame résultats
-df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score", "Likes", "Retweets"])
+df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
 
 import os
 
 # Chemin du fichier résultat
+#csv_path = "/content/drive/MyDrive/csv/resultats_tweets_sentiments_20p.csv"
 csv_path = "resultats_tweets_sentiments_20p.csv"
 
 # Créer ou mettre à jour le fichier
@@ -173,6 +171,7 @@ except PermissionError:
     # Fichier verrouillé ou déjà ouvert
     print(f"❌ Impossible de sauvegarder {csv_path} (fichier ouvert ou protégé)")
     # Sauvegarde de secours
+    #backup_path = "/content/drive/MyDrive/csv/resultats_tweets_sentiments_backup_20p.csv"
     backup_path = "resultats_tweets_sentiments_backup_20p.csv"
     df_final.to_csv(backup_path, index=False, sep=";")
     print(f"✅ Données sauvegardées dans {backup_path} à la place.")
