@@ -30,7 +30,6 @@ good;POS1
 well;POS1
 funniest;POS1
 laugh;POS1
-interested;POS1
 cry;POS1
 blowing;POS1
 cute;POS1
@@ -59,7 +58,6 @@ karaoke;NEU
 john;NEU
 high;NEU
 met;NEU
-wont;NEU
 live;NEU
 want;NEU
 excite;NEU
@@ -118,7 +116,6 @@ flat;NEU
 reveal;NEU
 give;NEU
 next;NEU
-interested;NEU
 fun;NEU
 terah;NEU
 guy;NEU
@@ -160,7 +157,7 @@ cold;NEU
 come;NEU
 say;NEU
 concert;NEU
-epic;NEU
+epic;POS1
 explains;NEU
 blank;NEU
 vip;NEU
