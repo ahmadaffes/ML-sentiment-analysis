@@ -60,10 +60,10 @@ with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
     for i, row in df_tweets.iterrows():
         if i == 10000:
             break
-        tweet_id = int(row["Tweet_ID"])  # ou "TweetID", adapte selon les noms de colonnes
+        tweet_id = int(row["Tweet_ID"])
         tweet_likes = int(row["Likes"])
         tweet_retweets = int(row["Retweets"])
-        tweet_text = str(row["Text"])  # adapte ce nom aussi
+        tweet_text = str(row["Text"])
         original_text = re.sub(r"\s+", " ", tweet_text).strip()
 
         # Nettoyage
