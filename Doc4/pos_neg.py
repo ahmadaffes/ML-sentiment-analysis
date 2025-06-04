@@ -61,6 +61,8 @@ with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
         if i == 10000:
             break
         tweet_id = int(row["Tweet_ID"])  # ou "TweetID", adapte selon les noms de colonnes
+        tweet_likes = int(row["Likes"])
+        tweet_retweets = int(row["Retweets"])
         tweet_text = str(row["Text"])  # adapte ce nom aussi
         original_text = re.sub(r"\s+", " ", tweet_text).strip()
 
@@ -138,11 +140,11 @@ with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
         print(tweet_text)
         print('________________')'''
 
-        tweet_data.append((tweet_id, original_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
+        tweet_data.append((tweet_id, original_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0, tweet_likes, tweet_retweets))
 
 
 # DataFrame résultats
-df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
+df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score", "Likes", "Retweets"])
 
 import os
 
