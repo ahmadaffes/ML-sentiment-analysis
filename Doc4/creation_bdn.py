@@ -12,17 +12,35 @@ from nltk import word_tokenize, pos_tag
 # nltk.download('wordnet')
 # nltk.download('averaged_perceptron_tagger')
 
+seen_texts = set()
+all_cleaned_texts = []
 # Charger les tweets
-with open("twitter_dataset.csv", "r", encoding="utf-8") as file:
-    lines = [next(file) for _ in range(2000)]
+with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
+#with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
+    reader = csv.reader(f)
+    next(reader)  # Ignorer l’en-tête
+    for i, row in enumerate(reader):
+        if i == 2000:
+            break
+        tweet_id = int(row[0])
+        tweet_text = row[2].strip('"')
 
-# Nettoyage des tweets
-def clean_tweet(text):
-    text = re.sub(r"http\S+|@\S+|#\S+|RT", "", text)  # Supprimer URL, mentions, hashtags, "RT"
-    text = re.sub(r"[^\w\s]", "", text)               # Supprimer la ponctuation
-    return text.lower().strip()
-
-cleaned_lines = [clean_tweet(line) for line in lines]
+        # Nettoyage
+        # Nettoyage basique du texte : suppression des URLs, hashtags, mentions
+        tweet_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text)
+        # Supprimer les chiffres
+        tweet_text = re.sub(r"\d+", "", tweet_text)
+        # Passer en minuscules
+        tweet_text = tweet_text.lower()
+        # Nettoyer les espaces multiples
+        tweet_text = re.sub(r"\s+", " ", tweet_text).strip()
+        # Enlever les videos
+        cleaned_text = re.sub(r"\[\[.*?\]\]", "", tweet_text)
+        cleaned_text = re.sub(r"[^\w\s]", "", cleaned_text)
+        if cleaned_text in seen_texts:
+            continue
+        seen_texts.add(cleaned_text)
+        all_cleaned_texts.append(cleaned_text)
 
 # Initialisation
 stop_words = set(stopwords.words("english"))
@@ -33,7 +51,7 @@ verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}
 filtered_words = set()
 
 # Traitement de chaque ligne
-for line in cleaned_lines:
+for line in all_cleaned_texts:
     tokens = word_tokenize(line)
     tagged = pos_tag(tokens)
     for word, tag in tagged:
