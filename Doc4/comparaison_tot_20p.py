@@ -1,28 +1,17 @@
 import pandas as pd
 
+###20 pourcent
 
-fichier_Axel = pd.read_excel('Labeling_Axel.xlsx', engine='openpyxl')
-Label_Axel = fichier_Axel['label'].tolist()
-tweets = fichier_Axel['x'].tolist()
-tweets_cleaned = fichier_Axel['cleaned_text'].tolist()
-id = fichier_Axel['Unnamed: 0'].tolist()
+fichier_Aurore = pd.read_csv('resultats_tweets_sentiments_20p.csv')
+Label_Aurore = fichier_Aurore['Sentiment'].tolist()
+tweets = fichier_Aurore['Original'].tolist()
+tweets_cleaned = fichier_Aurore['Cleaned'].tolist()
+id = fichier_Aurore['ID'].tolist()
 
-#######
+#######tous les tweets
 
-fichier_Ahmed = pd.read_csv('Labelling_Ahmed.csv', header=None)
-Label_Ahmed = fichier_Ahmed.iloc[:, 1].tolist()
-
-#######
-
-fichier_Alex = pd.read_excel("Label_Alex.xlsx", header=None)
-Label_Manuel = fichier_Alex.iloc[:, 1].tolist()
-for i in range(len(Label_Manuel)):
-    if Label_Manuel[i] == 'NEG':
-        Label_Manuel[i] = -1
-    elif Label_Manuel[i] =='NEU':
-        Label_Manuel[i] = 0
-    else:
-        Label_Manuel[i] = 1 
+fichier_Alex = pd.read_csv("resultats_tweets_sentiments.csv")
+Label_Alex = fichier_Alex['Sentiment'].tolist()
 
 
 
@@ -30,32 +19,26 @@ for i in range(len(Label_Manuel)):
 ####### Dans cette partie, on a comparé entre les 3 méthodes sans prendre aucune référence
 ####### Donc sans poids
 
-def classifier_labels(liste1, liste2, liste3):
+def classifier_labels(liste1, liste2):
     resultat = []
 
-    for m, a, h in zip(liste1, liste2, liste3):
-        total = m + a + h
+    for m, a in zip(liste1, liste2):
 
-        if m == a == h == 1:
-            resultat.append("Tres_pos")
-        elif [m, a, h].count(1) == 2:
-            resultat.append("pos")
-        elif m == a == h == -1:
-            resultat.append("Tres_neg")
-        elif [m, a, h].count(-1) == 2:
-            resultat.append("neg")
-        elif sorted([m, a, h]) == [-1, 0, 1]:
-            # Il y a un -1, un 0 et un 1
-            resultat.append("mixed_0_1_-1")
+        if m == a == POS:
+            resultat.append(1)
+        elif m == a == NEG:
+            resultat.append(-1)
+        elif m ==a == NEU :
+            resultat.append(0)
         else:
-            resultat.append("neutre")
-
+            resultat.append(10)
+            print("DESACCORD : "+ str(a)+str(m))
     return resultat
 
-Labels = classifier_labels(Label_Manuel, Label_Axel, Label_Ahmed)
+Labels = classifier_labels(Label_Aurore, Label_Alex)
 
 ######## Fin classification "######"
-
+"""
 #### comparaison entre les métodes avec la méthode manuelle comme référence
 #### Donne finalement un tableu avec combien de faux/vrai pour chaque tweet
 def comparaison():
@@ -100,8 +83,8 @@ def comparaison():
     return tableau
 
 tableau = comparaison()
-"""for ligne in tableau:
-    print(ligne)"""
+for ligne in tableau:
+    print(ligne)
     
 def donner_des_poids(tableau):
     ref_pos = 0
@@ -147,7 +130,7 @@ data = list(zip(id, tweets, tweets_cleaned,Labels))
 df = pd.DataFrame(data)
 df.to_csv('data.csv', index=False, header=False)
 
-
+"""
 
 """
 diff =  0
