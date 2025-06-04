@@ -14,7 +14,7 @@ from nltk import word_tokenize, pos_tag
 
 # Charger les tweets
 with open("twitter_dataset.csv", "r", encoding="utf-8") as file:
-    lines = [next(file) for _ in range(200)]
+    lines = [next(file) for _ in range(2000)]
 
 # Nettoyage des tweets
 def clean_tweet(text):

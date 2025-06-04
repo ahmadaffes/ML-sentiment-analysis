@@ -22,7 +22,7 @@ lemmatizer = WordNetLemmatizer()
 
 
 # Charger les mots avec polarité
-df_polarites = pd.read_csv("/content/drive/MyDrive/csv/resultats_verbes_adjectifs.csv", sep=",")
+df_polarites = pd.read_csv("resultats_verbes_adjectifs.csv", sep=",")
 #df_polarites = pd.read_csv("resultats_verbes_adjectifs.csv", sep=",")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
@@ -55,12 +55,12 @@ def verif_neg(tweet):
     return 1
 
 # Analyse des tweets
-with open('/content/drive/MyDrive/csv/twitter_dataset.csv', "r", encoding="utf-8") as f:
+with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
 #with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
     for i, row in enumerate(reader):
-        if i == 100:
+        if i == 1000:
             break
         tweet_id = int(row[0])
         tweet_text = row[2].strip('"')
@@ -145,18 +145,55 @@ with open('/content/drive/MyDrive/csv/twitter_dataset.csv', "r", encoding="utf-8
 # DataFrame résultats
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
 
+import os
+
+# Chemin du fichier résultat
+csv_path = "resultats_tweets_sentiments.csv"
+
+# Créer ou mettre à jour le fichier
+if os.path.exists(csv_path):
+    # Charger l'existant
+    df_existing = pd.read_csv(csv_path, sep=";")
+
+    # Fusionner avec les nouveaux résultats sur la colonne 'ID'
+    df_final = pd.concat([df_existing, df_sentiments])
+
+    # Supprimer les doublons d'ID, en gardant le plus récent (le dernier rencontré)
+    df_final.drop_duplicates(subset="ID", keep="last", inplace=True)
+else:
+    # Le fichier n'existe pas encore, donc on crée à partir de zéro
+    df_final = df_sentiments
+
+# Sauvegarde finale
+try:
+    df_final.to_csv(csv_path, index=False, sep=";")
+    print(f"✅ Données sauvegardées dans {csv_path}")
+except PermissionError:
+    # Fichier verrouillé ou déjà ouvert
+    print(f"❌ Impossible de sauvegarder {csv_path} (fichier ouvert ou protégé)")
+    # Sauvegarde de secours
+    backup_path = "resultats_tweets_sentiments_backup.csv"
+    df_final.to_csv(backup_path, index=False, sep=";")
+    print(f"✅ Données sauvegardées dans {backup_path} à la place.")
+
 import matplotlib.pyplot as plt
+import seaborn as sns
 
 # Créer le DataFrame avec les scores
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
 
-# Affichage de l'histogramme
-plt.figure(figsize=(10, 6))
-plt.hist(df_sentiments["Score"], bins=20, color="skyblue", edgecolor="black")
-plt.title("Répartition des scores de sentiment des tweets")
-plt.xlabel("Score moyen du tweet")
+# Compter le nombre de tweets par type de sentiment
+sentiment_counts = df_sentiments["Sentiment"].value_counts().sort_index()
+labels_map = {"NEG": "Négatif", "NEU": "Neutre", "POS": "Positif"}
+labels = [labels_map[val] for val in sentiment_counts.index]
+
+# Affichage en barres 
+plt.figure(figsize=(8, 5))
+sns.barplot(x=labels, y=sentiment_counts.values, palette="pastel")
+plt.title("Répartition des sentiments des " + str(len(df_sentiments))+" tweets")
+plt.xlabel("Sentiment")
 plt.ylabel("Nombre de tweets")
-plt.grid(axis="y", linestyle="--", alpha=0.7)
+plt.grid(axis="y", linestyle="--", alpha=0.6)
 plt.tight_layout()
-plt.savefig("histogramme_sentiments.png")
+#plt.savefig("barplot_sentiments_labels.png")
 plt.show()
