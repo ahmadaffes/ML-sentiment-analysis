@@ -5,12 +5,12 @@ available;NEU
 low;NEU
 know;NEU
 popular;POS1
-positive;POS1
+positive;POS2
 poor;NEU
 specific;NEU
 local;NEU
 physical;NEU
-safe;POS1
+safe;NEU
 leave;NEU
 bad;NEG1
 third;NEU
@@ -62,7 +62,7 @@ senior;NEU
 young;NEU
 high;NEU
 able;NEU
-successful;POS1
+successful;POS2
 establish;NEU
 necessary;NEU
 personal;NEU
@@ -82,7 +82,7 @@ national;NEU
 black;NEU
 including;NEU
 short;NEU
-free;POS1
+free;NEU
 many;NEU
 huge;NEU
 true;NEU
@@ -114,6 +114,6 @@ environmental;NEU
 several;NEU
 international;NEU
 cultural;NEU
-happy;POS1
+happy;POS2
 political;NEU
 big;NEU
