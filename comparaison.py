@@ -1,16 +1,16 @@
 import pandas as pd
 
 
-fichier_Axel = pd.read_excel('Labeling_Axel.xlsx', engine='openpyxl')
-Label_Axel = fichier_Axel['label'].tolist()
+fichier_Axel = pd.read_excel('Labeling_TextBlob.xlsx', engine='openpyxl')
+Label_M2 = fichier_Axel['label'].tolist()
 tweets = fichier_Axel['x'].tolist()
 tweets_cleaned = fichier_Axel['cleaned_text'].tolist()
 id = fichier_Axel['Unnamed: 0'].tolist()
 
 #######
 
-fichier_Ahmed = pd.read_csv('Labelling_Ahmed.csv', header=None)
-Label_Ahmed = fichier_Ahmed.iloc[:, 1].tolist()
+fichier_Ahmed = pd.read_csv('Labeling_VADER.csv', header=None)
+Label_M1 = fichier_Ahmed.iloc[:, 1].tolist()
 
 #######
 
@@ -52,7 +52,7 @@ def classifier_labels(liste1, liste2, liste3):
 
     return resultat
 
-#Labels = classifier_labels(Label_Manuel, Label_Axel, Label_Ahmed)
+#Labels = classifier_labels(Label_Manuel, Label_M2, Label_M1)
 
 ######## Fin classification "######"
 
@@ -71,37 +71,37 @@ def comparaison():
 
     for i in range(len(tweets_cleaned)):
         if Label_Manuel[i] == 1:
-            if Label_Ahmed[i] == 1:
+            if Label_M1[i] == 1:
                 tableau[2][1] += 1
-            elif Label_Ahmed[i] !=1:
+            elif Label_M1[i] !=1:
                 tableau[1][1] += 1
-            if Label_Axel[i] == 1:
+            if Label_M2[i] == 1:
                 tableau[2][2] += 1
-            elif Label_Axel[i] != 1:
+            elif Label_M2[i] != 1:
                 tableau[1][2] += 1       
         if Label_Manuel[i] == 0:
-            if Label_Ahmed[i] == 0:
+            if Label_M1[i] == 0:
                 tableau[4][1] += 1
-            elif Label_Ahmed[i] != 0:
+            elif Label_M1[i] != 0:
                 tableau[3][1] += 1
-            if Label_Axel[i] == 0:
+            if Label_M2[i] == 0:
                 tableau[4][2] += 1
-            elif Label_Axel[i] != 0:
+            elif Label_M2[i] != 0:
                 tableau[3][2] += 1                   
         if Label_Manuel[i] == -1:
-            if Label_Ahmed[i] == -1:
+            if Label_M1[i] == -1:
                 tableau[6][1] += 1
-            elif Label_Ahmed[i] != -1:
+            elif Label_M1[i] != -1:
                 tableau[5][1] += 1
-            if Label_Axel[i] == -1:
+            if Label_M2[i] == -1:
                 tableau[6][2] += 1
-            elif Label_Axel[i] != -1:
+            elif Label_M2[i] != -1:
                 tableau[5][2] += 1   
     return tableau
 
 tableau = comparaison()
-"""for ligne in tableau:
-    print(ligne)"""
+for ligne in tableau:
+    print(ligne)
     
 def donner_des_poids(tableau):
     ref_pos = 0
@@ -129,7 +129,7 @@ def donner_des_poids(tableau):
     pourcentage_faux_m1_Ax = (tableau[5][2]/ ref_pos)
     
     Labels = []
-    for i,j in zip(Label_Ahmed,Label_Axel):
+    for i,j in zip(Label_M1,Label_M2):
         
         if i == 1 and j == 0:
             if pourcentage_vrai_1_Ah > pourcentage_vrai_0_Ax:
@@ -182,7 +182,7 @@ df.to_csv('data.csv', index=False, header=False)
 diff =  0
 pareil = 0
 
-for mot1, mot2 in zip(Label_Axel, Label_Manuel):
+for mot1, mot2 in zip(Label_M2, Label_Manuel):
     if mot1 == mot2:
         print(f"✔️ Même mot : {mot1}")
         pareil += 1
@@ -200,7 +200,7 @@ for i in Label_Manuel:
     if i == 0:
         neu_Ah += 1
         
-for i in Label_Axel:
+for i in Label_M2:
     if i == 0:
         neu_Ax += 1
     

@@ -128,7 +128,7 @@ pourcentage_Pos = (pourcentage_Pos/len(tweet_data))*100
 
 
 # Labels pour chaque part
-labels = ['pourcentage_Neu', 'pourcentage_Neg', 'pourcentage_Pos']
+labels = ['Neutre', 'Negatif', 'Positif']
 values = [pourcentage_Neu, pourcentage_Neg, pourcentage_Pos]
 
 # Création du graphique circulaire
@@ -138,7 +138,7 @@ plt.pie(values, labels=labels, autopct='%1.1f%%', startangle=90)
 plt.axis('equal')
 
 # Afficher le graphique
-plt.title("Répartition en pourcentages")
+plt.title("Répartition en pourcentages (Manuel)")
 plt.show()
     
 

@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 
 
 # Lire le fichier Excel
-df = pd.read_excel('Labeling_Axel.xlsx', engine='openpyxl')
+df = pd.read_excel('Labeling_TextBlob.xlsx', engine='openpyxl')
 cleaned_lines = df['cleaned_text'].tolist()
 
 
@@ -90,7 +90,7 @@ print(pourcentage_Pos)
      
 ###Écriture dans le fichier ####
 
-with open('Labelling_Ahmed.csv', mode='w', newline='', encoding='utf-8') as fichier:
+with open('Labeling_VADER.csv', mode='w', newline='', encoding='utf-8') as fichier:
     writer = csv.writer(fichier)
     writer.writerows(data)    
      

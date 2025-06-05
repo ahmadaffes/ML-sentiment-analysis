@@ -62,8 +62,8 @@ def creer_data(df):
 index_inverse, df = creer_data(df)
 
 # Afficher les résultats
-print(df.head())
-print(index_inverse.head())
+#print(df.head())
+#print(index_inverse.head())
 
 import matplotlib.pyplot as plt
 
@@ -138,5 +138,5 @@ df.loc[tweets_negatifs.index, 'label'] = -1
 # Neutres => 0
 df.loc[tweets_neutres.index, 'label'] = 0
 
-df.to_excel("Labeling_Axel.xlsx", index=False)
-df.to_csv("Labeling_Axel.csv", index=False)
+df.to_excel("Labeling_TextBlob.xlsx", index=False)
+#df.to_csv("Labeling_Axel.csv", index=False)
