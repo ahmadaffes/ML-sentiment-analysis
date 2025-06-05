@@ -1,0 +1,4 @@
+Dans ce fichier, je travaille avec SentimentIntensityAnalyzer de ntlk.sentiments
+
+Keep in mind that VADER is likely better at rating tweets than it is at rating long movie reviews.
+
