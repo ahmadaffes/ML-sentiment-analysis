@@ -22,10 +22,13 @@ lemmatizer = WordNetLemmatizer()
 
 # Charger les mots avec polarité
 #df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_lemmatise_avec_sentiment.csv", sep=";")
-df_polarites = pd.read_csv("mots_lemmatise_avec_sentiment.csv", sep=";")
+df_polarites = pd.read_csv("mots_lemmatise_avec_sentiment.csv", sep=",")
+#df_polarites = pd.read_csv("mots_polarises-3.csv", sep=";")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
 }
+
+
 
 # Initialiser les ressources
 inverted_index = defaultdict(set)
