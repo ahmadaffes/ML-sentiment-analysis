@@ -22,7 +22,7 @@ lemmatizer = WordNetLemmatizer()
 
 
 # Charger les mots avec polarité
-df_polarites = pd.read_csv("resultats_verbes_adjectifs.csv", sep=",")
+df_polarites = pd.read_csv("./Doc4/resultats_verbes_adjectifs.csv", sep=",")
 #df_polarites = pd.read_csv("resultats_verbes_adjectifs.csv", sep=",")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
@@ -55,8 +55,8 @@ def verif_neg(tweet):
     return 1
 
 # Analyse des tweets
-with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
-    df_tweets = pd.read_csv("twitter_dataset.csv", quotechar='"', encoding="utf-8")
+with open('./Doc4/twitter_dataset.csv', "r", encoding="utf-8") as f:
+    df_tweets = pd.read_csv("./Doc4/twitter_dataset.csv", quotechar='"', encoding="utf-8")
     for i, row in df_tweets.iterrows():
         tweet_id = int(row["Tweet_ID"])
         tweet_likes = int(row["Likes"])
@@ -147,7 +147,7 @@ df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "
 import os
 
 # Chemin du fichier résultat
-csv_path = "resultats_tweets_sentiments.csv"
+csv_path = "./Doc4/resultats_tweets_sentiments.csv"
 
 # Créer ou mettre à jour le fichier
 if os.path.exists(csv_path):

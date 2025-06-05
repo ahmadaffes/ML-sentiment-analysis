@@ -23,7 +23,7 @@ lemmatizer = WordNetLemmatizer()
 
 # Charger les mots avec polarité
 #df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_lemmatise_avec_sentiment.csv", sep=";")
-df_polarites = pd.read_csv("mots_lemmatise_avec_sentiment.csv", sep=";")
+df_polarites = pd.read_csv("./Rihanna/mots_lemmatise_avec_sentiment.csv", sep=";")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
 }
@@ -56,13 +56,13 @@ def verif_neg(tweet):
 
 # Analyse des tweets
 #with open('/content/drive/MyDrive/csv/RihannaConcert2016En_neg.txt', "r", encoding="utf-8") as f:
-with open('RihannaConcert2016En_neg.txt', "r", encoding="utf-8") as f:
+with open('./Rihanna/RihannaConcert2016En_neg.txt', "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l’en-tête
     for row in reader:
         tweet_id = int(row[0].strip('"'))
         tweet_text = row[1].strip('"')
-
+        tweet_original = tweet_text
         # Nettoyage
         # Nettoyage basique du texte : suppression des URLs, hashtags, mentions
         tweet_text = re.sub(r"http\S+|@\S+|#\S+", "", tweet_text)
@@ -126,7 +126,6 @@ with open('RihannaConcert2016En_neg.txt', "r", encoding="utf-8") as f:
             global_sentiment = "POS"
           elif score < -0.2:
             global_sentiment = "NEG"
-            print(tweet_text)
           else:
             global_sentiment = "NEU"
         else:
@@ -137,12 +136,12 @@ with open('RihannaConcert2016En_neg.txt', "r", encoding="utf-8") as f:
         print(tweet_text)
         print('________________')'''
 
-        tweet_data.append((tweet_id, tweet_text, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
+        tweet_data.append((tweet_id, tweet_original, cleaned_text, global_sentiment, round(score, 3) if sc_prop else 0))
 
 
 # DataFrame résultats
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment", "Score"])
-
+df_sentiments.to_csv("./Rihanna/resultats.csv", index=False, sep=";")
 import matplotlib.pyplot as plt
 
 # Créer le DataFrame avec les scores

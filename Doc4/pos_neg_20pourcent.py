@@ -23,7 +23,7 @@ lemmatizer = WordNetLemmatizer()
 
 # Charger les mots avec polarité
 #df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_sentiments_20p.csv", sep=";")
-df_polarites = pd.read_csv("mots_sentiments_20p.csv", sep=";")
+df_polarites = pd.read_csv("./Doc4/mots_sentiments_20p.csv", sep=";")
 print(df_polarites.columns)
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
@@ -57,7 +57,7 @@ def verif_neg(tweet):
 
 # Analyse des tweets
 #with open('/content/drive/MyDrive/csv/twitter_dataset.csv', "r", encoding="utf-8") as f:
-with open('twitter_dataset.csv', "r", encoding="utf-8") as f:
+with open('./Doc4/twitter_dataset.csv', "r", encoding="utf-8") as f:
     df_tweets = pd.read_csv(f, quotechar='"', encoding="utf-8")
     for i, row in df_tweets.iterrows():
         tweet_id = int(row["Tweet_ID"])  # ou "TweetID", adapte selon les noms de colonnes
@@ -148,7 +148,7 @@ import os
 
 # Chemin du fichier résultat
 #csv_path = "/content/drive/MyDrive/csv/resultats_tweets_sentiments_20p.csv"
-csv_path = "resultats_tweets_sentiments_20p.csv"
+csv_path = "./Doc4/resultats_tweets_sentiments_20p.csv"
 
 # Créer ou mettre à jour le fichier
 if os.path.exists(csv_path):

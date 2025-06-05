@@ -20,7 +20,7 @@ seen_texts = set()
 tweet_data = []
 
 # Charger les tweets
-with open("./Alexandre/RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
+with open("./Rihanna/RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
     reader = csv.reader(f)
     next(reader)  # Ignorer l'en-tête
     for row in reader:
@@ -60,7 +60,8 @@ with open("./Alexandre/RihannaConcert2016En.txt", "r", encoding="utf-8") as f:
 
 # Créer un DataFrame avec les sentiments
 df_sentiments = pd.DataFrame(tweet_data, columns=["ID", "Original", "Cleaned", "Sentiment"])
-print(df_sentiments)
+#Enregistrer le DataFrame des sentiments
+df_sentiments.to_csv("./archives/Alexandre/RihannaConcert2016Sentiments_Clean.csv", index=False, sep=";")
 
 # Créer le DataFrame
 df = pd.DataFrame(
