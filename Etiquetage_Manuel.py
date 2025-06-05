@@ -21,9 +21,7 @@ lemmatizer = WordNetLemmatizer()
 
 
 # Charger les mots avec polarité
-#df_polarites = pd.read_csv("/content/drive/MyDrive/csv/mots_lemmatise_avec_sentiment.csv", sep=";")
 df_polarites = pd.read_csv("mots_lemmatise_avec_sentiment.csv", sep=",")
-#df_polarites = pd.read_csv("mots_polarises-3.csv", sep=";")
 polarite_dict = {
     row["Mot"]: row["Sentiment"] for _, row in df_polarites.iterrows()
 }
@@ -37,15 +35,14 @@ seen_texts = set()
 tweet_data = []
 word_pos_set = set()
 
-'''# Tags utiles
-adjective_tags = {"JJ", "JJR", "JJS"}
-verb_tags = {"VB", "VBD", "VBG", "VBN", "VBP", "VBZ"}'''
+
 
 #fonction de verification des négations
 negations = {
     "no", "not", "n't", "never", "none", "nobody", "nothing", "nowhere", "neither", "cannot"
 }
 
+# fontion pour vérifier les fontions négatifs
 def verif_neg(tweet):
     tokens = tweet.split(' ')
     negation_count = 0
@@ -62,6 +59,7 @@ df = pd.read_excel('Labeling_Axel.xlsx', engine='openpyxl')
 
 cleaned_lines = df['cleaned_text'].tolist()
 
+# cette longue boucle permer de lematizer chaque tweet et de lui donner une étiquette
 
 for cleaned_text in cleaned_lines:
   
@@ -111,6 +109,8 @@ for cleaned_text in cleaned_lines:
   else:
     global_sentiment = "NEU"  # Aucun mot trouvé
   tweet_data.append([cleaned_text, global_sentiment])
+
+# Là on va calculer les pourcentages pour savoir si notre base de donnée n'est pas trop déséquilibré 
 
 pourcentage_Neu, pourcentage_Neg, pourcentage_Pos =0,0,0
 

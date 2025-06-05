@@ -1,21 +1,24 @@
 import pandas as pd
 
 
-fichier_Axel = pd.read_excel('Labeling_TextBlob.xlsx', engine='openpyxl')
-Label_M2 = fichier_Axel['label'].tolist()
-tweets = fichier_Axel['x'].tolist()
-tweets_cleaned = fichier_Axel['cleaned_text'].tolist()
-id = fichier_Axel['Unnamed: 0'].tolist()
+###Importation des fichir csv et excel 
+
+
+fichier_TextBlob = pd.read_excel('Labeling_TextBlob.xlsx', engine='openpyxl')
+Label_M2 = fichier_TextBlob['label'].tolist()
+tweets = fichier_TextBlob['x'].tolist()
+tweets_cleaned = fichier_TextBlob['cleaned_text'].tolist()
+id = fichier_TextBlob['Unnamed: 0'].tolist()
 
 #######
 
-fichier_Ahmed = pd.read_csv('Labeling_VADER.csv', header=None)
-Label_M1 = fichier_Ahmed.iloc[:, 1].tolist()
+fichier_VADER = pd.read_csv('Labeling_VADER.csv', header=None)
+Label_M1 = fichier_VADER.iloc[:, 1].tolist()
 
 #######
 
-fichier_Alex = pd.read_excel("Label_Alex.xlsx", header=None)
-Label_Manuel = fichier_Alex.iloc[:, 1].tolist()
+fichier_Manuel = pd.read_excel("Label_Alex.xlsx", header=None)
+Label_Manuel = fichier_Manuel.iloc[:, 1].tolist()
 for i in range(len(Label_Manuel)):
     if Label_Manuel[i] == 'NEG':
         Label_Manuel[i] = -1
@@ -36,15 +39,15 @@ def classifier_labels(liste1, liste2, liste3):
     for m, a, h in zip(liste1, liste2, liste3):
         total = m + a + h
 
-        if m == a == h == 1:
+        if m == a == h == 1:                        ## Si toutes les méthodes donnent le même résultat
             resultat.append("Tres_pos")
-        elif [m, a, h].count(1) == 2:
+        elif [m, a, h].count(1) == 2:               ## Si deux méthodes donnent le même résultat 
             resultat.append("pos")
-        elif m == a == h == -1:
+        elif m == a == h == -1:                     ## Si toutes les méthodes donnent le même résultat
             resultat.append("Tres_neg")
         elif [m, a, h].count(-1) == 2:
             resultat.append("neg")
-        elif sorted([m, a, h]) == [-1, 0, 1]:
+        elif sorted([m, a, h]) == [-1, 0, 1]:       ## Si toutes les méthods sont différentes
             # Il y a un -1, un 0 et un 1
             resultat.append("mixed_0_1_-1")
         else:
@@ -128,7 +131,10 @@ def donner_des_poids(tableau):
     pourcentage_vrai_m1_Ax = (tableau[6][2]/ ref_pos)
     pourcentage_faux_m1_Ax = (tableau[5][2]/ ref_pos)
     
-    Labels = []
+    #Dans cette partie on Compare entre les deux méthodes M1 et M2 et on renvoie 
+    #la plus proche de la méthod Manuelle
+    
+    Labels = []                     
     for i,j in zip(Label_M1,Label_M2):
         
         if i == 1 and j == 0:

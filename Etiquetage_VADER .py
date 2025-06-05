@@ -8,6 +8,11 @@ import matplotlib.pyplot as plt
 
 
 # Lire le fichier Excel
+# Là on prend les meme tweets du fichier TextBlob que j'ai choisi comme réf
+# dans le but pour comparer enfin les meme tweets
+# Car dans autre méthods de lematization on peut avoir des tweets en plus
+# ou en moins
+
 df = pd.read_excel('Labeling_TextBlob.xlsx', engine='openpyxl')
 cleaned_lines = df['cleaned_text'].tolist()
 

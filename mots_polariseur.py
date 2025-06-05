@@ -1,3 +1,10 @@
+
+### Ce code était utilisé pour semi-automatiser la méthode manuelle
+### EN fait, il prend la base de donnée et avec une fontion input()
+### On enregistre si le mot est POS2, POS1, NEU, NEG1 ou NEG2
+##A la fin, il renvoie un fichier csv
+
+
 import nltk
 import re
 from nltk.corpus import stopwords

@@ -1,3 +1,8 @@
+### DESCRIPTION :
+### Ce code prend la base de donnée Rihanna (ligne 25 ) après il fait la lematization 
+### et tout et rend à la fin du graph et un fichier csv
+### Il utilise les méthodes VADER et TextBlob
+
 import pandas as pd
 from textblob import TextBlob
 import re
