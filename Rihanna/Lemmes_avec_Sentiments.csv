@@ -18,7 +18,7 @@
 21,believe,NEU
 22,best,POS2
 23,bicurious,OUT
-24,big,POS1
+24,big,NEU
 25,blank,NEU
 26,blow,POS1
 27,blowing,POS1
@@ -35,8 +35,8 @@
 40,connect,NEU
 41,cool,POS2
 42,count,NEU
-43,crazy,POS1
-44,cry,POS1
+43,crazy,NEU
+44,cry,NEU
 45,crystal,NEU
 46,cute,POS1
 47,dead,NEG2
@@ -162,7 +162,7 @@
 209,sir,OUT
 210,sit,NEU
 211,skip,NEG1
-212,slash,POS1
+212,slash,NEU
 213,slashin,NEU
 214,slays,POS1
 215,sleep,NEU

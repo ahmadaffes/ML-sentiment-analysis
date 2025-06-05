@@ -2,7 +2,7 @@ import pandas as pd
 
 ###20 pourcent
 
-fichier_Aurore = pd.read_csv('resultats_tweets_sentiments_20p.csv')
+fichier_Aurore = pd.read_csv('./Doc4/resultats_tweets_sentiments_20p.csv', sep=";")
 Label_Aurore = fichier_Aurore['Sentiment'].tolist()
 tweets = fichier_Aurore['Original'].tolist()
 tweets_cleaned = fichier_Aurore['Cleaned'].tolist()
@@ -10,7 +10,7 @@ id = fichier_Aurore['ID'].tolist()
 
 #######tous les tweets
 
-fichier_Alex = pd.read_csv("resultats_tweets_sentiments.csv")
+fichier_Alex = pd.read_csv("./Doc4/resultats_tweets_sentiments.csv", sep=";")
 Label_Alex = fichier_Alex['Sentiment'].tolist()
 
 
